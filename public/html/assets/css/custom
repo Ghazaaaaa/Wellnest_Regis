@@ -1,0 +1,53 @@
+/* ==============
+Template name : Eventlab - Event & Conference Organization HTML Template
+Author : Egens lab
+Version : 1.1
+Created : 
+Last update : 
+================= */
+
+.event-card-style-two .event-content .event-seat-lavbel {
+  background: #ad974f;
+  height: 100%;
+  display: inline-block;
+  width: 40px;
+  min-width: 40px;
+  height: auto;
+}
+.hero-two-slider .hero-two-item-1 .hero-content-layer .hero-featured-countdown .hero-countdown-box h3 {
+  font-weight: 800;
+  font-size: 35px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #ad974f;
+  padding: 6.5px 0;
+}
+.single-schedule-card-style-two .single-schedule-left.lunch-time .schedule-top {
+  background: #ce1446;
+}
+.single-schedule-card-style-two .single-schedule-left.lunch-time .schedule-top {
+  background: #ce1446;
+}
+
+.schedule-tab-buttons button.nav-link.active {
+  background: #ad974f; /*#CE1446*/
+  color: #fff;
+  -webkit-text-stroke: 0;
+  -webkit-text-fill-color: #fff;
+}
+
+.schedule-tab-buttons button.nav-link {
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 1px;
+  border: 1px solid #933F55;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  border-radius: 140px;
+  background: transparent;
+  margin-top: 60px;
+  -webkit-text-stroke: 1.5px #C2A5AD;
+  -webkit-text-fill-color: transparent;
+}
+

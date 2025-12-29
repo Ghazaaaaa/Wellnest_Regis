@@ -1,0 +1,20 @@
+.bg-container {
+    min-height: 100vh;
+    /* background-image: url('../../images/halalfest-bg.png'); */
+    background-position: center;
+    background-size: cover;
+    background-color: whitesmoke;
+    /* padding: 10px; */
+}
+
+.main-container {
+  background-color: whitesmoke;
+  border-radius: 20px;
+}
+
+.booth-img {
+width: 50%;
+  height: auto;
+  max-height: 500px;
+  
+}

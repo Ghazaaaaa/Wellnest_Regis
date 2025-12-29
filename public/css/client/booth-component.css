@@ -1,0 +1,95 @@
+.booth-component {
+    width: 900px;
+    max-width: 1200px;
+    height: 900px;
+    border: 2px solid #9a7526; 
+    border-radius: 5px 5px 0px 0px;
+}
+
+.booth-component-footer {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    background-color: #9a7526;
+    padding-block: 30px;
+    border-radius: 0px 0px 5px 5px;
+    text-align: center;
+    align-items: center;
+    align-content: center;
+    align-self: center;
+    justify-content: center;
+    justify-items: center;
+}
+
+.booth-component-footer button {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #9a7526;
+    background: #fff;
+    border-radius: 5px;
+    padding: 9px 20px;
+    height: 50px;
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+    border: 1px solid #fff;
+}
+
+.booth-component-footer button:hover {
+    background: #bababa;
+}
+
+.booth-component-footer p {
+    background-color: #fff;
+    border-radius: 5px;
+    padding: 9px 20px;  
+    height: 50px;
+    color: #9a7526;
+}
+
+.zoom-container {
+    position: relative;
+    height: 100%; 
+    overflow: hidden;
+    cursor: grab;
+}
+
+svg {
+    display: block;
+    cursor: grab;
+    user-select: none;
+    transform-origin: center;
+    /* transition: transform 0.3s ease; */
+}
+
+#legend {
+    pointer-events: none;
+}
+
+.hoverable-rect:hover {
+    stroke: black;
+    stroke-width: 20;
+  }
+
+@media (max-width: 1400px) {
+    .booth-component {
+        /* width: 80%; */
+        max-width: 600px;
+        height: 500px;
+    }
+}
+@media (max-width: 1200px) {
+    .booth-component {
+        /* width: 80%; */
+        max-width: 500px;
+        height: 500px;
+    }
+}
+@media (max-width: 1024px) {
+    .booth-component {
+        width: 80%;
+        max-width: 500px;
+        height: auto;
+    }
+}

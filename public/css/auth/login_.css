@@ -1,0 +1,614 @@
+body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.center-content {
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+.bg {
+    padding: 0;
+    background: url("../image/bglogin.png") center center fixed;
+    background-position: center;
+    background-size: cover;
+}
+
+.login-box {
+    background-color: #f9e2e1;
+    padding: 50px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+    text-align: justify;
+    width: 100%;
+    max-width: 700px;
+}
+
+.logo img {
+    max-width: 150px;
+}
+
+.login-box input[type="text"],
+.login-box input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.button-section .btn {
+    margin-right: 10px;
+    background-color: #343a40;
+    color: white;
+    border: none;
+}
+
+.progress-bars p {
+    margin-bottom: 0.5rem;
+}
+
+.button-section .btn:hover {
+    background-color: #495057;
+}
+
+.login-box label {
+    font-weight: 700;
+    color: black;
+}
+
+.btn-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.btn-container button {
+    background-color: #d62d20;
+    color: white;
+    padding: 10px 30px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-container button:hover {
+    background-color: #c12717;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: #000;
+    color: #fff;
+    height: 100vh;
+    position: fixed;
+    padding: 20px;
+    transition: width 0.3s, left 0.3s;
+    left: 0;
+}
+
+.sidebar.collapsed {
+    width: 90px;
+}
+
+.sidebar h4,
+.sidebar .nav-link span {
+    transition: opacity 0.3s;
+    font-size: 18px;
+    padding-top: 30px;
+    text-align: center;
+}
+
+.sidebar.collapsed h4,
+.sidebar.collapsed .nav-link span {
+    opacity: 0;
+}
+
+.sidebar img {
+    max-width: 100px;
+    margin: 0 auto;
+    display: block;
+}
+
+.nav-link i {
+    font-size: 24px;
+    margin-right: 10px;
+    margin-bottom: 5px;
+    vertical-align: middle;
+}
+
+.sidebar.collapsed .nav-link i {
+    margin-right: 0;
+    display: block;
+    text-align: center;
+}
+
+.main-content {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-left: 250px;
+    min-height: 100vh;
+    width: 100%;
+    transition: margin-left 0.3s;
+}
+
+.sidebar.collapsed img {
+    margin-top: 90px;
+    margin-bottom: -70px;
+    margin-left: -5px;
+    max-width: 50px;
+}
+
+.sidebar .nav-link {
+    color: #fff;
+    padding: 10px 0;
+    display: block;
+    align-items: center;
+    display: block;
+    width: 100%;
+    padding: 10px 15px;
+}
+
+.sidebar .nav-link:hover {
+    background-color: red;
+    text-decoration: none;
+}
+
+.sidebar .dropdown-menu {
+    background-color: #fff;
+    border: 1px solid red;
+}
+
+.main-content.collapsed {
+    margin-left: 100px;
+}
+.sidebar .nav-link:hover.collapsed {
+    background-color: red;
+}
+
+.sidebar.collapsed .nav-link span {
+    display: none;
+}
+
+.split-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background-color: #000;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: right 0.3s;
+}
+
+.sidebar.collapsed .split-button {
+    right: 30px;
+}
+
+.split-button i {
+    font-size: 16px;
+}
+
+.card-body {
+    background-color: var(--card-background-color, #f8f9fa);
+    border-radius: 0 0 0.25rem 0.25rem;
+    padding: 3px;
+    text-align: center;
+}
+
+.card-body:nth-child(1) {
+    background-color: #ff4d4d;
+}
+
+.card-body:nth-child(2) {
+    background-color: #4dff4d;
+}
+
+.card-body:nth-child(3) {
+    background-color: #4d4dff;
+}
+
+.card-body:nth-child(4) {
+    background-color: #ffff4d;
+}
+
+.card-body:nth-child(5) {
+    background-color: #ff4db3;
+}
+
+.card-body:nth-child(6) {
+    background-color: #4db3ff;
+}
+
+.card-body:nth-child(7) {
+    background-color: #b3ff4d;
+}
+
+.card-body:nth-child(8) {
+    background-color: #ffb34d;
+}
+
+.content-wrapper {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background-color: #ffffff;
+    padding: 20px;
+    margin-left: 250px;
+    min-height: 100vh;
+    width: 100%;
+    transition: margin-left 0.3s;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.header p {
+    font-size: 14px;
+    color: #000000;
+}
+
+#lembagaSurveiDropdown,
+#tingkatWilayahDropdown,
+#namaDaerahDropdown {
+    font-size: 12px;
+}
+
+select.form-select {
+    width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+}
+
+.table-responsive {
+    height: 100%;
+    width: 100%;
+    max-height: 500px;
+    overflow-y: auto;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.1);
+}
+
+table.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border-radius: 8px;
+}
+
+.header {
+    margin-bottom: 5px !important;
+    padding-bottom: 0px !important;
+}
+
+p.title {
+    margin-top: 0px;
+    margin-bottom: 0px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+}
+
+#currentTime {
+    margin-top: 0px;
+    margin-bottom: 5px;
+}
+
+.d-flex.align-items-center {
+    margin-top: 0px;
+    margin-bottom: 5px;
+}
+
+table.responsive-table tr {
+    height: 20px;
+    overflow: hidden;
+}
+
+table.responsive-table th,
+table.responsive-table td {
+    text-align: center;
+    width: 220px;
+    border: 1px solid #000;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 220px;
+    border: 1px solid #000;
+    height: 100%;
+    overflow: hidden;
+}
+
+table.responsive-table thead th {
+    background-color: #343a40;
+    color: #fff;
+    height: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.wilayah-column {
+    width: 180px;
+    max-width: 200px;
+    min-width: 200px;
+    text-align: center;
+}
+
+.lembaga-survei-column {
+    text-align: center;
+}
+
+.custom-card {
+    flex: 1 1 auto;
+    max-height: 100px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    border: 2px solid #dcdcdc;
+    border-radius: 8px;
+    text-align: center;
+    max-width: 300px;
+}
+
+.custom-card img {
+    object-fit: cover;
+    max-height: 100px;
+    width: 100%;
+    background-color: white;
+}
+
+.card-footer {
+    bottom: 0;
+    height: 35%;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+    font-family: "Nunito Sans", sans-serif;
+    padding: 0 !important;
+    border-top: none;
+}
+
+.card-row {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 1px;
+    height: 100%;
+    padding-top: 5px;
+    align-items: center;
+    min-height: 220px;
+    align-items: stretch;
+}
+
+.number {
+    height: 100%;
+    background-color: #333;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10px;
+    padding: 5px;
+}
+
+.name {
+    font-weight: 700;
+    font-size: 10px;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    height: 100%;
+    color: #333;
+    white-space: nowrap;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 5px;
+}
+
+/* Responsive for smaller screens */
+@media screen and (max-width: 480px) {
+    .login-box {
+        padding: 20px 15px;
+    }
+
+    .btn-container button {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .bg {
+        background: url("../image/loginmobile.png") center center fixed;
+        background-size: cover;
+        width: 100%;
+    }
+    .login-box {
+        padding: 40px 20px;
+    }
+
+    .sidebar {
+        width: 20%;
+        height: 100%;
+        text-align: justify;
+        z-index: 9999;
+    }
+
+    .sidebar h4,
+    .sidebar .nav-link span {
+        transition: opacity 0.3s;
+        font-size: 14px;
+        padding-top: 15px;
+        text-align: center;
+    }
+
+    .sidebar img {
+        padding-top: 60px;
+        max-width: 60px;
+        margin: 0 auto;
+        display: block;
+    }
+
+    .sidebar.collapsed {
+        width: 78px;
+        left: 0;
+    }
+
+    .sidebar.collapsed img {
+        margin-top: 50px;
+        margin-bottom: -70px;
+        margin-left: -5px;
+        max-width: 50px;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .split-button {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 10000;
+    }
+
+    .sidebar.collapsed .split-button {
+        left: 15px;
+    }
+}
+
+.chart-section {
+    flex-direction: column;
+    align-items: center;
+}
+
+.chart-container {
+    align-items: center;
+    width: 100%;
+}
+
+.bar-chart,
+.pie-chart {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.button-section {
+    text-align: right;
+    margin-bottom: 10px;
+}
+
+.lembaga-survei-column {
+    width: 100px;
+}
+
+@media (max-width: 768px) {
+    .wilayah-column {
+        width: auto;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .custom-card {
+        width: 100%;
+        max-width: none;
+    }
+
+    .chart-container {
+        width: 100%;
+    }
+
+    .custom-card img {
+        height: 80px;
+    }
+
+    .card-row {
+        gap: 10px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+        font-size: 8px;
+    }
+
+    .number {
+        font-size: 20px;
+        width: 40px;
+        height: 35px;
+    }
+
+    .name {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .custom-card {
+        height: auto;
+        margin-right: 0;
+    }
+    .chart-container {
+        width: 100%;
+    }
+
+    .custom-card img {
+        height: 60px;
+    }
+
+    .card-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    th,
+    td {
+        font-size: 10px;
+        padding: 5px;
+    }
+
+    .number {
+        font-size: 18px;
+        width: 35px;
+        height: 30px;
+    }
+
+    .name {
+        font-size: 7px;
+    }
+}

@@ -1,0 +1,71 @@
+.bg {
+    padding: 0;
+    background-image: url('../../images/pattern_aceh_square.png');
+    background-color: #1b1b1b;
+    background-position: center;
+    background-size: cover;
+}
+
+.logo img {
+    max-width: 350px;
+}
+
+.login-box {
+    background-color: #8d8d8dd9;
+    padding: 50px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+    text-align: justify;
+    width: 100%;
+    max-width: 700px;
+}
+
+.login-box input[type="text"],
+.login-box input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.login-box label {
+    font-weight: 700;
+    color: black;
+}
+
+.btn-login{
+    background-color: #967126;
+    color: #fff;
+    font-weight: 700;
+  }
+  
+  .btn-login:hover {
+    background-color: #e67c00;
+  }
+  
+
+@media screen and (max-width: 480px) {
+    .login-box {
+        padding: 20px 15px;
+    }
+
+    .btn-container button {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .bg {
+        background-image: url('../../images/pattern_aceh_mobile.png');
+        background-size: cover;
+        width: 100%;
+    }
+    .login-box {
+        padding: 40px 20px;
+    }
+}
+

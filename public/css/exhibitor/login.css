@@ -1,0 +1,72 @@
+.form-container {
+    min-height: 100vh;
+    background-image: url('../../images/pattern_aceh_square.png');
+    background-position: center;
+    background-size: cover;
+    background-color: #1b1b1b;
+    padding: 10px;
+  }
+
+
+.logo img {
+    max-width: 350px;
+}
+
+.login-box {
+    margin-top: 90px;
+    /* background-color: #8d8d8dd9; */
+    padding: 50px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+    text-align: justify;
+    width: 100%;
+    max-width: 700px;
+}
+
+.login-box input[type="text"],
+.login-box input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.login-box label {
+    font-weight: 700;
+    color: black;
+}
+
+.btn-login{
+    background-color: #CC0000;
+    color: #fff;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  
+  .btn-login:hover {
+    background-color: transparent;
+    color: black;
+    border: 1px solid #CC0000;
+  }
+  
+
+@media screen and (max-width: 480px) {
+    .login-box {
+        padding: 20px 15px;
+    }
+
+    .btn-container button {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .login-box {
+        padding: 40px 20px;
+    }
+}
+

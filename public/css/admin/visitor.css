@@ -1,0 +1,13 @@
+.bg-container {
+    min-height: 100vh;
+    /* background-image: url('../../images/pattern_aceh_square.png'); */
+    background-position: center;
+    background-size: cover;
+    background-color: #3b3b3b;
+    padding: 10px;
+}
+
+.main-container {
+    background-color: rgb(255, 255, 255);
+    border-radius: 20px;
+  }

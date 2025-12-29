@@ -1,0 +1,101 @@
+@font-face {
+    font-family: 'PoppinsMedium';
+    src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+.registration-badge {
+    color: #CC0000;
+    font-weight: 800;
+}
+
+.form-label {
+    font-family: 'PoppinsMedium', sans-serif;
+    font-weight: 300;
+    color: #CC0000;
+}
+
+.form-control {
+    background-color: #CC000005;
+    border-radius: 20px;
+    padding-inline: 20px;
+}
+
+.ticket-card {
+    cursor: pointer;
+    display: flex;
+    padding: 20px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    background: whitesmoke;
+    border: 1px solid gray;
+}
+
+.ticket-card:hover {
+    border: 6px solid #CC0000;
+}
+
+.ticket-card input[type="checkbox"]:checked + .checkbox-indicator {
+    background: #CC0000;
+    border-color: #CC0000;
+}
+
+.checkbox-indicator {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.checkout-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border-top: 1px rgba(128, 128, 128, 0.6) solid;
+    border-bottom: 1px rgba(128, 128, 128, 0.6) solid;
+    padding-inline: 10px;
+    padding-block: 5px;
+    border-radius: 2px;
+}
+
+.checkout-container p {
+    flex-grow: 1; /* Membuat elemen <p> melebar */
+    margin: 0; /* Menghapus margin default */
+}
+
+
+.checkout-total {
+    h4 {
+        font-size: 20px;
+        font-weight: 300;
+        color: #000000;
+    }
+
+    p {
+        font-weight: 600;
+        font-size: 25px;
+        color: #000;
+    }
+}
+
+.order-card {
+    border: 1px solid gray;
+    border-radius: 10px;
+    padding: 15px;
+    /* max-width: 400px; */
+    margin: auto;
+    .divider {
+        border-top: 1px solid #999;
+        margin: 10px 0;
+    }
+    .status {
+        font-weight: bold;
+    }
+}

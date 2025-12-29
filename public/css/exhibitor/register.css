@@ -1,0 +1,81 @@
+
+.logo img {
+    max-width: 350px;
+}
+
+.form-container {
+    min-height: 100vh;
+    background-image: url('../../images/halalfest-bg.png');
+    background-position: center;
+    background-size: cover;
+    background-color: #1b1b1b;
+    padding: 10px;
+  }
+
+.register-box {
+    margin-block: 50px;
+    background-color: whitesmoke;
+    padding: 50px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+    text-align: justify;
+    width: 100%;
+    max-width: 700px;
+}
+
+.register-box input[type="text"],
+.register-box input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.register-box label {
+    font-weight: 700;
+    color: black;
+}
+
+.btn-register{
+    background-color: #967126;
+    color:whitesmoke;
+    font-weight: 700;
+  }
+  
+  .btn-register:hover {
+     background-color: transparent;
+    color: rgb(42, 42, 42);
+    border: 3px solid #967126;;
+  }
+
+.input-register-error {
+    color : rgb(255, 172, 172)
+}
+  
+
+@media screen and (max-width: 480px) {
+    .logo img {
+       max-width: 200px;
+    }
+    .form-container {
+        background-image: url('../../images/pattern_aceh_mobile.png')
+    }
+    .register-box {
+        padding: 20px 15px;
+    }
+
+    .btn-container button {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .register-box {
+        padding: 40px 20px;
+    }
+}
+

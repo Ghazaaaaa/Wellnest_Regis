@@ -1,0 +1,134 @@
+.booth-container {
+    display: flex;
+    gap: 40px;
+}
+
+.booth-svg-container {
+    width: 100%;
+    margin-bottom: 150px;
+}
+
+.choice-cart-container {
+    width: 100%;
+}
+
+.booth-selected-container-card {
+    /* width: 100%; */
+    max-width: 500px;
+    display: flex;
+    border: 1px solid gray; border-radius: 5px;
+    gap: 20px;
+}
+
+.booth-right {
+    padding: 20px 40px;
+    border-radius: 5px;
+    min-width: 400px;
+    width: 100%;
+    max-width: 600px;
+}
+
+.booth-add-to-cart-button {
+    text-align: center;
+    display: inline-block;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: #FFFFFF;
+    background: #9a7526;
+    border-radius: 5px;
+    margin-right: 15px;
+    padding: 9px 20px;
+    margin-top: 14px;
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+}
+
+.booth-title {
+    display: flex;
+    justify-content: space-between;
+    p {
+
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 30px;
+        letter-spacing: 1px;
+        text-transform: capitalize;
+        color: #2d373c;
+    }
+
+    img {
+        width: 30px;
+        opacity: 30%;
+    }
+
+    img:hover {
+        background-color: rgb(193, 193, 193);
+        border-radius: 20px;
+        cursor:grab;
+    }
+}
+
+.booth-facilities h5 {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 18px;
+    -webkit-text-decoration-line: underline !important;
+    text-decoration-line: underline !important;
+    text-transform: capitalize;
+    color: #9a7526;
+}
+
+.checkout-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border-top: 1px rgba(128, 128, 128, 0.6) solid;
+    border-bottom: 1px rgba(128, 128, 128, 0.6) solid;
+    padding-inline: 10px;
+    padding-block: 5px;
+    border-radius: 2px;
+}
+
+.checkout-container p {
+    flex-grow: 1; /* Membuat elemen <p> melebar */
+    margin: 0; /* Menghapus margin default */
+}
+
+
+.checkout-total {
+    h4 {
+        font-size: 20px;
+        font-weight: 300;
+        color: #2D373C;
+    }
+
+    p {
+        font-weight: 600;
+        font-size: 25px;
+    }
+}
+
+
+@media (max-width: 1024px) {
+    .booth-container {
+        display:block;
+        gap: 0px;
+        
+    }
+    .booth-svg-container {
+        width: 100%;
+        margin-bottom: 30px;
+    }
+    .booth-selected-container-card {
+        /* width: 500px; */
+    }
+
+    .booth-right {
+        min-width: 0px;
+        width: 100%;
+    }
+}

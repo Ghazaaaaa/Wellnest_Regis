@@ -1,0 +1,96 @@
+@font-face {
+    font-family: 'Deka Book';
+    src: url('Deka-Book.eot');
+    src: local('Deka Book'), local('Deka-Book'),
+        url('Deka-Book.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Book.woff2') format('woff2'),
+        url('Deka-Book.woff') format('woff'),
+        url('Deka-Book.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka';
+    src: url('Deka-Bold.eot');
+    src: local('Deka Bold'), local('Deka-Bold'),
+        url('Deka-Bold.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Bold.woff2') format('woff2'),
+        url('Deka-Bold.woff') format('woff'),
+        url('Deka-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka';
+    src: url('Deka-Light.eot');
+    src: local('Deka Light'), local('Deka-Light'),
+        url('Deka-Light.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Light.woff2') format('woff2'),
+        url('Deka-Light.woff') format('woff'),
+        url('Deka-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka';
+    src: url('Deka-Thin.eot');
+    src: local('Deka Thin'), local('Deka-Thin'),
+        url('Deka-Thin.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Thin.woff2') format('woff2'),
+        url('Deka-Thin.woff') format('woff'),
+        url('Deka-Thin.ttf') format('truetype');
+    font-weight: 100;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka Ultra';
+    src: url('Deka-UltraLight.eot');
+    src: local('Deka Ultra Light'), local('Deka-UltraLight'),
+        url('Deka-UltraLight.eot?#iefix') format('embedded-opentype'),
+        url('Deka-UltraLight.woff2') format('woff2'),
+        url('Deka-UltraLight.woff') format('woff'),
+        url('Deka-UltraLight.ttf') format('truetype');
+    font-weight: 200;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka';
+    src: url('Deka-Regular.eot');
+    src: local('Deka'), local('Deka-Regular'),
+        url('Deka-Regular.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Regular.woff2') format('woff2'),
+        url('Deka-Regular.woff') format('woff'),
+        url('Deka-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka Ultra';
+    src: url('Deka-UltraBlack.eot');
+    src: local('Deka Ultra Black'), local('Deka-UltraBlack'),
+        url('Deka-UltraBlack.eot?#iefix') format('embedded-opentype'),
+        url('Deka-UltraBlack.woff2') format('woff2'),
+        url('Deka-UltraBlack.woff') format('woff'),
+        url('Deka-UltraBlack.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Deka';
+    src: url('Deka-Black.eot');
+    src: local('Deka Black'), local('Deka-Black'),
+        url('Deka-Black.eot?#iefix') format('embedded-opentype'),
+        url('Deka-Black.woff2') format('woff2'),
+        url('Deka-Black.woff') format('woff'),
+        url('Deka-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+}
+
