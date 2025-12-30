@@ -28,9 +28,16 @@ class Scanner extends Component
 
     protected $qrScannerService;
 
+    public $selectedActivityId;
+    public $activities = [];
+
     public function boot(QrScannerService $qrScannerService)
     {
         $this->qrScannerService = $qrScannerService;
+    }
+
+    public function mount(){
+        $this->activities = \App\Models\Activity::all();
     }
 
     /**
@@ -48,19 +55,20 @@ class Scanner extends Component
                 return;
             }
 
+            if (!$this->selectedActivityId){
+                $this->setErrorResponse('Silakan pilih aktivitas terlebih dahulu.');
+                return;
+            }
+
             // Play beep sound
             $this->dispatchBrowserEvent('play-beep');
 
             // Process QR scan
-            $result = $this->qrScannerService->processQrScan($qrData);
+            $result = $this->qrScannerService->processQrScan($qrData, $this->selectedActivityId);
 
             if (!$result['success']) {
                 $this->setErrorResponse($result['message']);
-                if (isset($result['data'])) {
-                    $this->scanData = $result['data'];
-                } else {
-                    $this->scanData = null;
-                }
+                $this->scanData = $result['data'] ?? null;
                 return;
             }
 
@@ -71,7 +79,7 @@ class Scanner extends Component
         } catch (\Exception $e) {
 
             $this->setErrorResponse(self::MSG_SYSTEM_ERROR);
-            $this->scanData = null;
+            // $this->scanData = null;
         }
     }
 

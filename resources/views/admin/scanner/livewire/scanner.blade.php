@@ -13,6 +13,15 @@
                 <div class="scanner-header">
                     <h1>QR Code Scanner</h1>
                     <p class="text-muted">Scan the visitor's QR Code to check in.</p>
+                    <div class="mb-3">
+                        <label for="activity" class="form-label">Pilih Kegiatan yang Sedang Berjalan:</label>
+                        <select class="form-control" id="activity" wire:model="selectedActivityId">
+                            <option value="">-- Pilih Kegiatan --</option>
+                            @foreach($activities as $activity)
+                                <option value="{{ $activity->id }}">{{ $activity->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <div class="scanner-camera">

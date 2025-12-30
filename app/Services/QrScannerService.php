@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\VisitorVisitorQr;
+use App\Models\VisitorActivity;
 use Illuminate\Support\Facades\Log;
 
 class QrScannerService
@@ -13,7 +14,7 @@ class QrScannerService
      * @param string $qrData
      * @return array
      */
-    public function processQrScan($qrData)
+    public function processQrScan($qrData, $activityId = null)
     {
         try {
             // Find visitor QR with related data
@@ -31,17 +32,17 @@ class QrScannerService
             }
 
             // Check if QR has been used
-            if ($visitorVisitorQr->checkin_at) {
-                return [
-                    'success' => false,
-                    'message' => 'The QR Code has already been scanned.',
-                    'data' => [
-                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
-                        'product_name' => $visitorVisitorQr->visitorOrderDetail->visitorProduct->name ?? 'Unknown',
-                        'checkin_time' => $visitorVisitorQr->checkin_at
-                ]
-                ];
-            }
+            // if ($visitorVisitorQr->checkin_at) {
+            //     return [
+            //         'success' => false,
+            //         'message' => 'The QR Code has already been scanned.',
+            //         'data' => [
+            //             'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+            //             'product_name' => $visitorVisitorQr->visitorOrderDetail->visitorProduct->name ?? 'Unknown',
+            //             'checkin_time' => $visitorVisitorQr->checkin_at
+            //     ]
+            //     ];
+            // }
 
             // Check product validity
             $product = $visitorVisitorQr->visitorOrderDetail->visitorProduct;
@@ -60,10 +61,38 @@ class QrScannerService
                 ];
             }
 
-            // Update checkin time
-            $visitorVisitorQr->update([
+            // Kita cari record activity yang sesuai dengan visitor_qr_id dan activity_id
+            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                ->where('activity_id', $activityId)
+                ->first();
+
+            if (!$activityRecord) {
+                return [
+                    'success' => false,
+                    'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.'
+                ];
+            }
+
+            // Cek apakah sudah pernah scan untuk kegiatan ini
+            if ($activityRecord->checkin_at) {
+                return [
+                    'success' => false,
+                    'message' => 'Sudah melakukan presensi di kegiatan ini.',
+                    'data' => [
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'checkin_time' => $activityRecord->checkin_at
+                    ]
+                ];
+            }
+
+            // 4. Update checkin_at di tabel visitor_activities
+            $activityRecord->update([
                 'checkin_at' => now()
             ]);
+            // Update checkin time
+            // $visitorVisitorQr->update([
+            //     'checkin_at' => now()
+            // ]);
 
             return [
                 'success' => true,
