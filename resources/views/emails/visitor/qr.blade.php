@@ -1,20 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>QR Code - CNN Indonesia Event Information</title>
 </head>
-
 <body style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
     <div>
         <p><b>Thank you for registering as a visitor!</b></p>
         <p>Please download this QR Code and present it upon entering the venue.</p>
-        @if(isset($qrCid))
+        {{-- @if(isset($qrCid)) --}}
             <p>
-                <img src="{{ $qrCid }}" alt="QR Code Embed" style="width:300px">
+                <img src="{{ asset('storage/filename_by_index/' . $visitorVisitorQr->visitorQr->index . '.png') }}" alt="QR Code Embed" style="width:300px">
             </p>
-        @endif
+        {{-- @endif --}}
         <!-- Download Button -->
         {{-- <a href={{ route('visitor.getVisitorQr', ['registrationNumber'=>
             $visitorVisitorQr->visitorOrder->registration_number, 'visitorOrderDetailId' =>
@@ -41,7 +39,7 @@
         </p>
 
         <p style="font-size: 18px; margin-top: 10px;">
-            You can login via 
+            You can login via
             <a href="{{ $loginLink }}" style="color: #007bff; text-decoration: none; font-weight: bold;">this link.</a>
 
         <p style="margin-bottom: 10px">📍{!! str_replace('\n', '<br>',$visitorVisitorQr->visitorOrderDetail->visitorProduct->location)  !!}</p>
