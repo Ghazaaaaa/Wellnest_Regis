@@ -51,7 +51,7 @@ class Registration extends Component
         'email_registered' => '',
         'country_code' => '',
         'phone_number' => '',
-        'institution' => '',
+        // 'institution' => '',
         'entered_captcha' => '',
         'ticket_ids' => [],
         'payment_method' => '',
@@ -151,7 +151,7 @@ class Registration extends Component
             $this->formData['entered_captcha'] = '';
             $this->formData['ticket_ids'] = [];
             $this->formData['email_retype'] = '';
-            $this->formData['institution'] = '';
+            // $this->formData['institution'] = '';
             $this->visitorTicketIds = [];
             $this->orders = null;
             $this->visitor = null;
@@ -162,7 +162,7 @@ class Registration extends Component
             $this->formData['entered_captcha'] = '';
             $this->formData['ticket_ids'] = [];
             $this->formData['email_retype'] = '';
-            $this->formData['institution'] = '';
+            // $this->formData['institution'] = '';
             $this->visitorTicketIds = [];
             $this->totalPrice = 0;
 
@@ -216,7 +216,7 @@ class Registration extends Component
                     'numeric',
                     'digits_between:7,13',
                 ],
-                'formData.institution' => 'required',
+                // 'formData.institution' => 'required',
                 'formData.entered_captcha' => 'required',
             ];
         } elseif ($this->step == 2) {
@@ -308,7 +308,7 @@ class Registration extends Component
                 'email' => $this->formData['email'],
                 'country_code' => $this->formData['country_code'],
                 'phone' => $this->formData['phone_number'],
-                'institution' => $this->formData['institution']
+                // 'institution' => $this->formData['institution']
             ]);
             $this->visitor = $visitor;
 
@@ -422,7 +422,7 @@ class Registration extends Component
                     'email' => $this->formData['email'],
                     'country_code' => $this->formData['country_code'],
                     'phone' => $this->formData['phone_number'],
-                    'institution' => $this->formData['institution']
+                    // 'institution' => $this->formData['institution']
                 ]);
                 $this->visitor = $visitor;
             }

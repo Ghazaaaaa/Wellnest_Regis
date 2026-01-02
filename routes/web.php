@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\Auth;
 */
 
 Route::get('/', function () {
-    return view('index');
-    // return redirect()->route('visitor.index');
+    // return view('index');
+    return redirect()->route('visitor.index');
 })->name('home');
 
 Route::get('/dashboard', function () {
