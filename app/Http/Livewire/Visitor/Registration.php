@@ -38,8 +38,7 @@ class Registration extends Component
 
     public $submitTicketError = null;
 
-
-
+    
     // Variable for step 2 (Ticket selection)
     public $totalPrice = 0;
     // End of Variable for step 2 (Ticket selection)
@@ -124,17 +123,15 @@ class Registration extends Component
                 $this->visitorTicketIds = $visitorTicketIds;
             }
 
-            if (count($this->tickets) == 1) {
-                $ticket = $this->tickets->first();
-                if ($this->visitor == null) {
-                    array_push($this->formData['ticket_ids'], $ticket->id);
-                    $this->submitFormTicket();
-                }
-                $this->step = 3;
-            }
-
-
-
+            // REMOVE OR COMMENT OUT this section since we're handling auto-selection differently
+            // if (count($this->tickets) == 1) {
+            //     $ticket = $this->tickets->first();
+            //     if ($this->visitor == null) {
+            //         array_push($this->formData['ticket_ids'], $ticket->id);
+            //         $this->submitFormTicket();
+            //     }
+            //     $this->step = 3;
+            // }
             $this->submitTicketError = null;
         }
 
@@ -234,6 +231,7 @@ class Registration extends Component
 
         $this->validate($rules);
     }
+
     public function submitFormRegister()
     {
         try {
@@ -261,8 +259,8 @@ class Registration extends Component
                 $this->visitor = $visitor;
                 $resetCaptcha();
                 $this->nextStep();
+                return; // Stop here if visitor exists
             }
-
 
             if ($this->formData['entered_captcha'] !== Session::get('captcha_code')) {
                 $this->addError('captcha', 'Captcha is incorrect. Please try again.');
@@ -273,12 +271,123 @@ class Registration extends Component
             Session::forget('captcha_code');
             $this->generateCaptcha();
             $this->formData['entered_captcha'] = '';
-            $this->nextStep();
+
+            // AUTO-SELECT AND PROCESS THE FIRST AVAILABLE TICKET
+            $this->autoSelectAndProcessTicket();
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             Session::forget('captcha_code');
             $this->generateCaptcha();
             $this->formData['entered_captcha'] = '';
+            throw $e;
+        }
+    }
+
+    //Auto-select and process ticket
+    public function autoSelectAndProcessTicket()
+    {
+        try {
+            // Get the first available ticket (or you can specify ID = 1)
+            $ticket = VisitorProduct::where('valid_date', '>=', today())
+                ->orderBy('id', 'asc')
+                ->first();
+
+            if (!$ticket) {
+                // If no tickets available, go to step 2 for manual selection
+                $this->nextStep();
+                return;
+            }
+
+            // Auto-select the ticket
+            $this->formData['ticket_ids'] = [$ticket->id];
+            $this->calculateTotalPrice();
+
+            // Create visitor first (if not exists)
+            $visitor = Visitor::create([
+                'name' => $this->formData['name'],
+                'email' => $this->formData['email'],
+                'country_code' => $this->formData['country_code'],
+                'phone' => $this->formData['phone_number'],
+                'institution' => $this->formData['institution']
+            ]);
+            $this->visitor = $visitor;
+
+            // Process the ticket order
+            $this->processAutoTicketOrder($visitor, $ticket);
+
+        } catch (Exception $e) {
+            Log::error('Auto ticket selection failed: ' . $e->getMessage());
+            $this->addError('general_error', 'Registration failed. Please try again.');
+            // Go to step 2 for manual selection on error
+            $this->nextStep();
+        }
+    }
+
+    //Process auto-selected ticket order
+    private function processAutoTicketOrder($visitor, $ticket)
+    {
+        try {
+            DB::beginTransaction();
+
+            // Generate registration number
+            do {
+                $regNo = random_int(10000000, 99999999);
+            } while (VisitorOrder::where('registration_number', $regNo)->exists());
+
+            // Create order
+            $visitorOrder = VisitorOrder::create([
+                'visitor_id' => $visitor->id,
+                'registration_number' => $regNo,
+                'visitor_order_status_id' => VisitorOrderStatus::VISITOR_ORDER_STATUS['unpaid'],
+                'total_price' => $this->totalPrice,
+            ]);
+
+            // Create order detail
+            $visitorOrderDetail = VisitorOrderDetail::create([
+                'visitor_order_id' => $visitorOrder->id,
+                'visitor_product_id' => $ticket->id,
+            ]);
+
+            // Assign QR code
+            $availableQr = \App\Models\VisitorQr::whereNotIn('id', function ($query) {
+                $query->select('visitor_qr_id')->from('visitor_visitor_qrs');
+            })
+                ->orderBy('index', 'asc')
+                ->lockForUpdate()
+                ->first();
+
+            if (!$availableQr) {
+                throw new Exception('No QR codes available');
+            }
+
+            $visitorVisitorQr = VisitorVisitorQr::create([
+                'visitor_id' => $visitor->id,
+                'visitor_order_id' => $visitorOrder->id,
+                'visitor_order_detail_id' => $visitorOrderDetail->id,
+                'visitor_qr_id' => $availableQr->id,
+            ]);
+
+            // Create visitor activities
+            $activities = Activity::pluck('id');
+            foreach ($activities as $activityId) {
+                VisitorActivity::create([
+                    'visitor_id' => $visitor->id,
+                    'activities_id' => $activityId,
+                    'visitor_qr_id' => $visitorVisitorQr->id,
+                ]);
+            }
+
+            // Send email
+            dispatch(new SendVisitorQrJob($visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])));
+
+            DB::commit();
+
+            // Skip to success step (step 3)
+            $this->step = 3;
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Auto ticket processing failed: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -380,7 +489,7 @@ class Registration extends Component
             $this->submitTicketError = $e->getMessage();
 
             if(count($this->tickets) == 1){
-                $this->step == 1;
+                $this->step = 1;
             }
 
             DB::rollBack();
@@ -398,10 +507,6 @@ class Registration extends Component
             $this->previousStep(1);
         }
     }
-    // End of Function for step 3 (Payment)
-
-
-
 
     public function render()
     {
