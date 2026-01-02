@@ -8,14 +8,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-
-namespace App\Mail;
-
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\URL; // Add this
+use Carbon\Carbon; // Add this
 use Log;
 use Storage;
 use Symfony\Component\Mime\Email;
@@ -24,7 +18,7 @@ use Symfony\Component\Mime\Part\TextPart;
 use Symfony\Component\Mime\Part\HtmlPart;
 use Symfony\Component\Mime\Part\Multipart\RelatedPart;
 use Symfony\Component\Mime\Part\File;
-
+use App\Services\VisitorMailerService;
 
 class VisitorQrMail extends Mailable
 {
@@ -32,10 +26,17 @@ class VisitorQrMail extends Mailable
 
     public $visitorVisitorQr;
     public $qrCid;
+    public $loginLink;
 
     public function __construct($visitorVisitorQr)
     {
         $this->visitorVisitorQr = $visitorVisitorQr;
+
+        $mailerService = app(VisitorMailerService::class);
+        $this->loginLink = $mailerService->generateLoginLink(
+            $visitorVisitorQr->visitor_id,
+            $visitorVisitorQr->visitor_order_id
+        );
     }
 
     public function build()
@@ -48,31 +49,32 @@ class VisitorQrMail extends Mailable
                 ->with([
                     'visitorVisitorQr' => $this->visitorVisitorQr,
                     'qrCid' => null,
+                    'loginLink' => $this->loginLink,
                 ])
                 ->subject('QR Code - CNN Indonesia Event Information');
         }
 
-        $cid = 'qr_' . $this->visitorVisitorQr->visitorQr->name . '@cnn.id'; 
-        $this->qrCid = "cid:$cid"; 
+        $cid = 'qr_' . $this->visitorVisitorQr->visitorQr->name . '@cnn.id';
+        $this->qrCid = "cid:$cid";
 
         // QR File title
         $safeProduct = preg_replace('/[^A-Za-z0-9_\-]/', '_', $this->visitorVisitorQr->visitorOrderDetail->visitorProduct->name ?? 'Product');
         $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $this->visitorVisitorQr->visitorOrder->visitor->name ?? 'Visitor');
         $visitorQrNumber = $this->visitorVisitorQr->visitorQr->nama;
-        $downloadName = 'QR_' . $safeProduct . '_' . $safeName . '_' . $this->visitorVisitorQr->visitorOrder->registration_number . '_'. $visitorQrNumber;
-        
+        $downloadName = 'QR_' . $safeProduct . '_' . $safeName . '_' . $this->visitorVisitorQr->visitorOrder->registration_number . '_' . $visitorQrNumber;
+
         return $this->view('emails.visitor.qr')
             ->with([
                 'visitorVisitorQr' => $this->visitorVisitorQr,
                 'qrCid' => $this->qrCid,
+                'loginLink' => $this->loginLink,
             ])
             ->withSymfonyMessage(function (Email $message) use ($path, $cid, $downloadName) {
-                $image = new DataPart(fopen($path, 'r'), $downloadName, 'image/png'); // Set 'qr_code.png' di sini
+                $image = new DataPart(fopen($path, 'r'), $downloadName, 'image/png');
                 $image->asInline();
-                $image->setContentId($cid); 
+                $image->setContentId($cid);
                 $message->addPart($image);
             })
             ->subject('QR Code - CNN Indonesia Event');
     }
-
 }

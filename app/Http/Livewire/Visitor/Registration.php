@@ -160,7 +160,7 @@ class Registration extends Component
             $this->visitor = null;
             $this->totalPrice = 0;
         }
-        
+
         if ($this->step == 2) {
             $this->formData['entered_captcha'] = '';
             $this->formData['ticket_ids'] = [];
@@ -359,7 +359,7 @@ class Registration extends Component
                     'visitor_qr_id' => $availableQrs[$index]->id,
                 ]);
                 // Send email to user
-                // dispatch(new SendVisitorQrJob($visitorVisitorQr));
+                dispatch(new SendVisitorQrJob($visitorVisitorQr));
                 // End of send email to user
                 foreach ($activities as $activityId){
                     VisitorActivity::create([
@@ -420,14 +420,14 @@ class Registration extends Component
             'formData.email.email' => 'Please enter a valid email address.',
             'formData.email.max' => 'Email address must not exceed 100 characters.',
             'formData.email.unique' => 'Email already registered.',
-            
+
             'formData.country_code.required' => 'Country code is required.',
-            
+
             'formData.phone_number.required' => 'Phone number is required.',
             'formData.phone_number.numeric' => 'Phone number must contain only numbers.',
             'formData.phone_number.digits_between' => 'Phone number must be between 7 and 13 digits.',
             'formData.phone_number.unique' => 'This phone number is already registered.',
-            
+
             'formData.institution.required' => 'Institution is required.',
 
             'formData.entered_captcha.required' => 'Captcha verification is required.',

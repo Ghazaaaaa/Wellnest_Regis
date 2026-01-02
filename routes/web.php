@@ -8,8 +8,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Livewire\Exhibitor\ExhibitorNavigation;
 use App\Http\Livewire\Exhibitor\OrderNavigation;
+use App\Services\VisitorMailerService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -32,7 +34,7 @@ Route::get('/dashboard', function () {
         return redirect()->route('admin.dashboard.scanner');
     }
     return redirect('/dashboard/profile');
-});
+})->middleware('auth');
 
 Route::get('/dashboard/{page}', function ($page) {
     return view('exhibitor.dashboard', ['page' => $page]);
@@ -59,7 +61,7 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|event-team|busi
 
     Route::get('/admin/dashboard/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('admin.dashboard.orders');
     Route::get('/admin/dashboard/booths', [\App\Http\Controllers\Admin\BoothController::class, 'index'])->name('admin.dashboard.booths');
-    
+
     Route::get('/admin/dashboard/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'getCustomers'])->name('admin.dashboard.customers');
     Route::get('/admin/dashboard/customers/{id}', [\App\Http\Controllers\Admin\CustomerController::class, 'getCustomer'])->name('admin.dashboard.customer');
     Route::post('/admin/dashboard/set-order-paid/{id}', [\App\Http\Controllers\Admin\OrderController::class, 'setOrderPaid'])->name('admin.dashboard.set-order-paid');
@@ -76,6 +78,22 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|event-team|busi
 });
 
 Route::get('visitor-registration', [\App\Http\Controllers\Visitor\RegistrationController::class, 'index'])->name('visitor.index');
+
+Route::get('/visitor/auto-login/{visitorId}/{orderId}',
+    fn($v, $o) => app(VisitorMailerService::class)->handleAutoLogin($v, $o))
+    ->name('visitor.auto-login')
+    ->middleware('signed');
+
+Route::get('visitor-activity-status', function(){
+    if (!session('visitor_authenticated')) {
+        return redirect('/')->with('error', 'Please log in first.');
+    }
+
+    return view('visitor.activity-status', [
+        'visitor' => \App\Models\Visitor::find(session('visitor_id'))
+    ]);
+})->name('visitor-activity-status');
+
 // Route::get('visitor-registration', function(){
 //     return redirect()->route('event-closed');
 // })->name('visitor.index');
@@ -180,7 +198,7 @@ Route::middleware(['auth', 'verified', 'twofactor'])->group(function () {
 });
 
 Route::get('/get-captcha/{captchaPath}', function ($captchaPath) {
-    $filePath = 'app/public/captcha/'.$captchaPath; 
+    $filePath = 'app/public/captcha/'.$captchaPath;
     $path = storage_path($filePath);
 
     if (!file_exists($path)) {

@@ -40,6 +40,10 @@
             QR Number: <strong><span style="text-transform: uppercase;">{{$visitorVisitorQr->visitorQr->unique_code}}</span></strong>
         </p>
 
+        <p style="font-size: 18px; margin-top: 10px;">
+            You can login via 
+            <a href="{{ $loginLink }}" style="color: #007bff; text-decoration: none; font-weight: bold;">this link.</a>
+
         <p style="margin-bottom: 10px">📍{!! str_replace('\n', '<br>',$visitorVisitorQr->visitorOrderDetail->visitorProduct->location)  !!}</p>
         <p style="margin-top: 10px">🕒 Open Gate :
             {{ \Carbon\Carbon::createFromFormat('H:i:s', $visitorVisitorQr->visitorOrderDetail->visitorProduct->open_gate_time)->format('h:i A') }}

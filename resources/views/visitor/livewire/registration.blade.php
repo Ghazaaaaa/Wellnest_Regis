@@ -244,30 +244,30 @@
                                                             <h5 class="mb-0 fw-bold">
                                                                 <i class="bi bi-info-circle-fill text-primary me-2"></i> Notes
                                                             </h5>
-                                                        
+
                                                             <p class="mb-1 text-muted">
                                                                 Please download or take a screenshot of this QR code
                                                             </p>
-                                                        
+
                                                             <hr class="my-1">
-                                                        
+
                                                             <p class="mb-0 text-muted mt-0">
                                                                 Silakan unduh atau tangkap layar (screenshot) QR code ini
                                                             </p>
                                                         </div>
-                                                        
-                                                        <img 
-                                                            class="img-fluid mb-3" 
-                                                            style="max-width: 400px;" 
-                                                            src="{{ route('visitor.getVisitorQr', ['registrationNumber' => $order->registration_number, 'visitorOrderDetailId' => $orderDetail->id]) }}" 
+
+                                                        <img
+                                                            class="img-fluid mb-3"
+                                                            style="max-width: 400px;"
+                                                            src="{{ route('visitor.getVisitorQr', ['registrationNumber' => $order->registration_number, 'visitorOrderDetailId' => $orderDetail->id]) }}"
                                                             alt="QR Code">
                                                         <br>
-                                                        <a href="{{ route('visitor.getVisitorQr', ['registrationNumber' => $order->registration_number, 'visitorOrderDetailId' => $orderDetail->id, 'download' => 1]) }}" 
-                                                           class="btn btn-outline-primary mb-3" 
+                                                        <a href="{{ route('visitor.getVisitorQr', ['registrationNumber' => $order->registration_number, 'visitorOrderDetailId' => $orderDetail->id, 'download' => 1]) }}"
+                                                           class="btn btn-outline-primary mb-3"
                                                            download="QR_{{$orderDetail->visitorProduct->name . "_" . $order->visitor->name . "_" . $order->registration_number }}.png">
                                                             Download QR
                                                         </a>
-                                                    
+
                                                         <div>
                                                             <h5 class="fw-bold text-uppercase fs-1 mb-0">
                                                                 {{ $orderDetail->visitorProduct->name }}
@@ -279,7 +279,7 @@
                                                                 {{ $order->visitor->name }}
                                                             </h5>
                                                         </div>
-                                                    
+
                                                         <p class="text-muted mb-0 ">
                                                             Reg. Number: {{ $order->registration_number }}
                                                         </p>
@@ -287,8 +287,8 @@
                                                             QR Number: {{ $orderDetail->visitorVisitorQr->visitorQr->index }}
                                                         </p>
                                                     </div>
-                                                    
-                                                    
+
+
                                                     <div class="modal-footer">
                                                         <button type="button" class="btn btn-secondary"
                                                             data-bs-dismiss="modal">Close</button>
@@ -416,10 +416,10 @@
             </div>
 
             {{-- Optional: Tambahkan tombol aksi baru --}}
-            {{-- 
+            {{--
             <button class="btn btn-outline-danger btn-lg mt-3 px-4 py-2 shadow-sm" wire:click="createNewOrder">
                 Create New Registration
-            </button> 
+            </button>
             --}}
         </div>
 
