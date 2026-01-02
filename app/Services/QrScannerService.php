@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\VisitorVisitorQr;
 use App\Models\VisitorActivity;
+use App\Models\Activity;
 use Illuminate\Support\Facades\Log;
 
 class QrScannerService
@@ -17,6 +18,9 @@ class QrScannerService
     public function processQrScan($qrData, $activityId = null)
     {
         try {
+            $activity = Activity::find($activityId);
+            $activityName = $activity ? $activity->name : 'Unknown Activity';
+
             // Find visitor QR with related data
             $visitorVisitorQr = VisitorVisitorQr::with(['visitorQr', 'visitor', 'visitorOrderDetail.visitorProduct'])
                 ->whereHas('visitorQr', function($query) use ($qrData) {
@@ -61,34 +65,81 @@ class QrScannerService
                 ];
             }
 
-            // Kita cari record activity yang sesuai dengan visitor_qr_id dan activity_id
-            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
-                ->where('activity_id', $activityId)
-                ->first();
+            // --- LOGIKA KHUSUS KONSER (REWARD) ---
+            // Tentukan ID Kegiatan yang dianggap sebagai Pintu Konser
+            $concertActivityId = 99; // GANTI DENGAN ID KONSER ANDA
 
-            if (!$activityRecord) {
-                return [
-                    'success' => false,
-                    'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.'
-                ];
-            }
+            if ($activityId == $concertActivityId) {
+                // Cek apakah status sudah Clear
+                if ($visitorVisitorQr->status !== 'Clear') {
+                    return [
+                        'success' => false,
+                        'message' => 'Maaf, Anda belum menyelesaikan semua kegiatan wajib. Status saat ini: ' . $visitorVisitorQr->status,
+                        'data' => [
+                            'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                            'activity_name' => $activityName,
+                        ]
+                    ];
+                }
 
-            // Cek apakah sudah pernah scan untuk kegiatan ini
-            if ($activityRecord->checkin_at) {
+                // Cek jika sudah pernah masuk konser
+                if ($visitorVisitorQr->checkin_at) {
+                    return [
+                        'success' => false,
+                        'message' => 'Anda sudah masuk ke area konser sebelumnya.',
+                        'data' => [
+                            'checkin_time' => $visitorVisitorQr->checkin_at
+                        ]
+                    ];
+                }
+
+                // Jika OK, update checkin_at utama sebagai tanda sudah masuk konser
+                $visitorVisitorQr->update(['checkin_at' => now()]);
+
                 return [
-                    'success' => false,
-                    'message' => 'Sudah melakukan presensi di kegiatan ini.',
+                    'success' => true,
+                    'message' => 'Selamat menikmati konser! Akses diberikan.',
                     'data' => [
-                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
-                        'checkin_time' => $activityRecord->checkin_at
+                        'visitor_name' => $visitorVisitorQr->visitor->name,
+                        'activity_name' => $activityName,
+                        'checkin_time' => now()->format('Y-m-d H:i:s')
                     ]
                 ];
             }
 
-            // 4. Update checkin_at di tabel visitor_activities
-            $activityRecord->update([
-                'checkin_at' => now()
-            ]);
+            // --- LOGIKA KEGIATAN BIASA (SYARAT) ---
+            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                ->where('activities_id', $activityId) // Gunakan activities_id sesuai SQL Anda
+                ->first();
+
+            if (!$activityRecord) {
+                return ['success' => false, 'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.'];
+            }
+
+            if ($activityRecord->checkin_at) {
+                return [
+                    'success' => false,
+                    'message' => 'Sudah scan di kegiatan ini.',
+                    'data' => ['checkin_time' => $activityRecord->checkin_at]
+                ];
+            }
+
+            // Update presensi kegiatan
+            $activityRecord->update(['checkin_at' => now()]);
+
+            // Cek apakah semua kegiatan (selain konser) sudah selesai
+            $remaining = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                ->where('activities_id', '!=', $concertActivityId) // Jangan hitung gate konser itu sendiri
+                ->whereNull('checkin_at')
+                ->count();
+
+            if ($remaining === 0) {
+                // Semua syarat terpenuhi, ubah status ke Clear
+                $visitorVisitorQr->update(['status' => 'Clear']);
+                $message = 'Presensi berhasil. SEMUA KEGIATAN SELESAI! Anda sekarang bisa masuk ke konser.';
+            } else {
+                $message = 'Presensi berhasil. Sisa kegiatan wajib: ' . $remaining;
+            }
             // Update checkin time
             // $visitorVisitorQr->update([
             //     'checkin_at' => now()
@@ -96,10 +147,10 @@ class QrScannerService
 
             return [
                 'success' => true,
-                'message' => 'QR Code scanned successfully.',
+                'message' => $message,
                 'data' => [
                     'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
-                    'product_name' => $product->name ?? 'Unknown',
+                    'product_name' => $activityName ?? 'Unknown',
                     'checkin_time' => now()->format('Y-m-d H:i:s')
                 ]
             ];
