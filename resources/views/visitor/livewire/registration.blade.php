@@ -2,7 +2,7 @@
     @if ($step == 1)
         <div id="stepFormPersonalData">
             <div class="col form-header gap-4 mb-5">
-                <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="" width="75%">
+                <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="" width="50%">
                 <!-- <h2 class="registration-badge">CNN Indonesia Wellnest Festival</h2> -->
             </div>
             <form id="addNewRegistration" wire:submit.prevent="submitFormRegister">
@@ -364,7 +364,93 @@
     @endif
     @if ($step == 3)
         <div id="stepPayment" class="text-center py-5 px-3">
-            <div class="form-header mb-4">
+            @if ($orders != null)
+            @foreach ($orders as $order)
+                @foreach ($order->visitorOrderDetails->filter(function ($detail) {
+                return $detail->visitorProduct->id == 1;
+                }) as $orderDetail)
+
+                    <div class="status-card mb-4">
+
+                        {{-- Header --}}
+                        <h4 class="fw-bold mb-1">Status Registrasi</h4>
+                        <p class="text-muted mb-2">Wellnest Festival 2026</p>
+
+                        {{-- STATUS --}}
+                        @php
+                        $qrStatus = $orderDetail->visitorVisitorQr->status ?? null;
+                        @endphp
+
+                        @if ($qrStatus === 'Clear')
+                        <span class="status-badge success">
+                            <i class="bi bi-check-circle-fill"></i> CLEAR
+                        </span>
+
+                        @elseif ($qrStatus === 'On Progress')
+                        <span class="status-badge warning">
+                            <i class="bi bi-hourglass-split"></i> ON PROGRESS
+                        </span>
+
+                        @else
+                        <span class="status-badge danger">
+                            <i class="bi bi-x-circle-fill"></i> UNKNOWN
+                        </span>
+                        @endif
+
+                        <div class="qr-box my-4">
+                            <img
+                                class="img-fluid"
+                                src="{{ route('visitor.getVisitorQr', [
+                                        'registrationNumber' => $order->registration_number,
+                                        'visitorOrderDetailId' => $orderDetail->id
+                                    ]) }}"
+                                alt="QR Code">
+                        </div>
+
+                        <div class="info-row">
+                            <span>Nama</span>
+                            <strong>{{ $visitor->name }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Email</span>
+                            <strong>{{ $visitor->email }}</strong>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Tiket</span>
+                            <strong>{{ $orderDetail->visitorProduct->name }}</strong>
+                        </div>
+
+                        <input
+                            type="text"
+                            class="status-link"
+                            id="statusLink"
+                            readonly
+                            value="{{ url('/status/'.$visitor->code) }}" />
+
+                        <button id="copyStatusBtn" class="btn-primary-outline w-100 mb-2"
+                            onclick="copyStatusLink()">
+                            Copy Link Status
+                        </button>
+
+                        <a
+                            href="{{ route('visitor.getVisitorQr', [
+                                    'registrationNumber' => $order->registration_number,
+                                    'visitorOrderDetailId' => $orderDetail->id,
+                                    'download' => 1
+                                ]) }}"
+                            class="btn-primary-fill w-100 d-block"
+                            download="QR_{{ $orderDetail->visitorProduct->name }}{{ $visitor->name }}{{ $order->registration_number }}.png">
+                            Unduh QR Code
+                        </a>
+
+                    </div>
+
+                @endforeach
+            @endforeach
+            @endif
+            <!-- <div class="form-header mb-4">
                 @if(count($formData['ticket_ids']) != 0)
                     <span class="badge bg-dark mb-2 px-3 py-2 fs-6 shadow-sm">Registration Success</span>
                 @endif
@@ -413,7 +499,7 @@
                 <p class="fs-6 text-secondary">
                     Terima kasih atas dukungan Anda terhadap agenda pembangunan berkelanjutan Indonesia!
                 </p>
-            </div>
+            </div> -->
 
             {{-- Optional: Tambahkan tombol aksi baru --}}
             {{-- 

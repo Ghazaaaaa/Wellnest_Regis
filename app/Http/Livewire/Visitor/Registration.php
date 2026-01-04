@@ -249,30 +249,46 @@ class Registration extends Component
                 $this->formData['email_retype'] = '';
             };
 
+            // 1. Cek apakah visitor sudah ada di database
             $visitor = Visitor::firstWhere([
                 'email' => $this->formData['email'],
             ]);
 
             $this->validateStep();
 
-            if ($visitor != null) {
-                $this->visitor = $visitor;
-                $resetCaptcha();
-                $this->nextStep();
-                return; // Stop here if visitor exists
-            }
-
+            // 2. Validasi Captcha
             if ($this->formData['entered_captcha'] !== Session::get('captcha_code')) {
                 $this->addError('captcha', 'Captcha is incorrect. Please try again.');
                 $resetCaptcha();
                 return;
             }
 
-            Session::forget('captcha_code');
-            $this->generateCaptcha();
-            $this->formData['entered_captcha'] = '';
+            // 3. PROTEKSI: Jika visitor sudah terdaftar, langsung lempar ke Step 3
+            if ($visitor != null) {
+                $this->visitor = $visitor;
+                
+                // Muat data order milik visitor tersebut agar bisa ditampilkan di Blade
+                $this->orders = VisitorOrder::with([
+                    'visitorOrderDetails.visitorProduct', 
+                    'visitorOrderDetails.visitorVisitorQr.visitorQr'
+                ])
+                ->where('visitor_id', $visitor->id)
+                ->get();
 
-            // AUTO-SELECT AND PROCESS THE FIRST AVAILABLE TICKET
+                $resetCaptcha();
+
+                // Jika sudah punya order, langsung ke step terakhir
+                if ($this->orders->count() > 0) {
+                    $this->step = 3;
+                    return;
+                }
+                
+                // Jika visitor ada tapi belum punya order (kasus jarang), lanjut ke proses otomatis
+            }
+
+            $resetCaptcha();
+
+            // 4. Jika visitor baru, jalankan proses registrasi + order otomatis
             $this->autoSelectAndProcessTicket();
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -287,39 +303,37 @@ class Registration extends Component
     public function autoSelectAndProcessTicket()
     {
         try {
-            // Get the first available ticket (or you can specify ID = 1)
             $ticket = VisitorProduct::where('valid_date', '>=', today())
                 ->orderBy('id', 'asc')
                 ->first();
 
             if (!$ticket) {
-                // If no tickets available, go to step 2 for manual selection
-                $this->nextStep();
+                $this->nextStep(); // Ke step 2 jika tiket tidak ditemukan
                 return;
             }
 
-            // Auto-select the ticket
             $this->formData['ticket_ids'] = [$ticket->id];
             $this->calculateTotalPrice();
 
-            // Create visitor first (if not exists)
-            $visitor = Visitor::create([
-                'name' => $this->formData['name'],
-                'email' => $this->formData['email'],
-                'country_code' => $this->formData['country_code'],
-                'phone' => $this->formData['phone_number'],
-                // 'institution' => $this->formData['institution']
-            ]);
-            $this->visitor = $visitor;
+            // Jika visitor belum ada (dari step 1), maka buat baru
+            if (!$this->visitor) {
+                $visitor = Visitor::create([
+                    'name' => $this->formData['name'],
+                    'email' => $this->formData['email'],
+                    'country_code' => $this->formData['country_code'],
+                    'phone' => $this->formData['phone_number'],
+                ]);
+                $this->visitor = $visitor;
+            }
 
-            // Process the ticket order
-            $this->processAutoTicketOrder($visitor, $ticket);
+            $this->processAutoTicketOrder($this->visitor, $ticket);
 
         } catch (Exception $e) {
             Log::error('Auto ticket selection failed: ' . $e->getMessage());
-            $this->addError('general_error', 'Registration failed. Please try again.');
-            // Go to step 2 for manual selection on error
-            $this->nextStep();
+    
+    // Ganti pesan error sementara untuk melihat penyebab aslinya
+    $this->addError('general_error', 'Error: ' . $e->getMessage());
+            // Jika gagal, tetap di step 1 atau beri pesan error yang jelas
         }
     }
 
@@ -381,6 +395,16 @@ class Registration extends Component
             dispatch(new SendVisitorQrJob($visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])));
 
             DB::commit();
+
+            $this->orders = VisitorOrder::with([
+                'visitorOrderDetails.visitorProduct', 
+                'visitorOrderDetails.visitorVisitorQr.visitorQr'
+            ])
+            ->where('visitor_id', $visitor->id)
+            ->get();
+
+            // Pastikan variabel visitor juga terisi
+            $this->visitor = $visitor;
 
             // Skip to success step (step 3)
             $this->step = 3;

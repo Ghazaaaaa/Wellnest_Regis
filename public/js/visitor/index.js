@@ -30,3 +30,17 @@
 //     });
 // });
 
+function copyStatusLink() {
+    const linkInput = document.getElementById('statusLink');
+    const btn = document.getElementById('copyStatusBtn');
+
+    linkInput.select();
+    linkInput.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(linkInput.value)
+        .then(() => {
+            btn.innerText = "Berhasil di Copy!";
+        })
+        .catch(() => {
+            btn.innerText = "Gagal menyalin!";
+        });
+}

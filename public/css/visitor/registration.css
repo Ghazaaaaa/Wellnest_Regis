@@ -99,3 +99,92 @@
         font-weight: bold;
     }
 }
+
+.status-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+}
+
+.status-card {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+}
+
+.status-badge {
+    display: inline-block;
+    background: #d1f3e6;
+    color: #0f9d7f;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.qr-box {
+    background: #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.qr-box img {
+    width: 100%;
+    max-width: 200px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.info-row span {
+    color: #777;
+}
+
+.status-link {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    margin: 16px 0;
+}
+
+.btn-primary-outline {
+    border: 2px solid #35b6b4;
+    background: transparent;
+    color: #35b6b4;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-primary-fill {
+    background: #35b6b4;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.status-badge.success {
+    background: #d1f3e6;
+    color: #0f9d7f;
+}
+
+.status-badge.warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.danger {
+    background: #f8d7da;
+    color: #842029;
+}
