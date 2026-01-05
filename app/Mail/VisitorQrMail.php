@@ -28,15 +28,22 @@ class VisitorQrMail extends Mailable
     public $qrCid;
     public $loginLink;
 
-    public function __construct($visitorVisitorQr)
+    // MODIFIED: Accept loginLink as second parameter
+    public function __construct($visitorVisitorQr, $loginLink = null)
     {
         $this->visitorVisitorQr = $visitorVisitorQr;
 
-        $mailerService = app(VisitorMailerService::class);
-        $this->loginLink = $mailerService->generateLoginLink(
-            $visitorVisitorQr->visitor_id,
-            $visitorVisitorQr->visitor_order_id
-        );
+        if ($loginLink) {
+            // Use the login link provided from Livewire
+            $this->loginLink = $loginLink;
+        } else {
+            // Fallback: Generate new link if not provided (for backward compatibility)
+            $mailerService = app(VisitorMailerService::class);
+            $this->loginLink = $mailerService->generateLoginLink(
+                $visitorVisitorQr->visitor_id,
+                $visitorVisitorQr->visitor_order_id
+            );
+        }
     }
 
     public function build()

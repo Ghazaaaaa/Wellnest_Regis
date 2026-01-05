@@ -46,7 +46,7 @@
           </div>
     </div>
     <!-- End Preloader Area -->
-   
+
     <!-- ===============  header area start =============== -->
     @include('layouts.header')
     <!-- ===============  header area end =============== -->
@@ -58,14 +58,14 @@
     <!-- ===============  footer area start  =============== -->
 
     @include('layouts.footer')
-    
+
     <!-- ===============  footer area end  =============== -->
 
       <!-- Custom Cursor -->
 
       <div class="cursor"></div>
       <div class="cursor2"></div>
-  
+
       <!-- Custom Cursor End -->
 
 
@@ -80,7 +80,7 @@
     <script src={{asset('js/jquery.waypoints.js')}} ></script>
     <script src={{asset('js/popper.min.js')}} > </script>
     <script src={{asset('js/select2.min.js')}} ></script>
-    
+
 
     <!-- Custom JavaScript -->
     <script src={{asset('js/exhibitor/profile.js')}}></script>
