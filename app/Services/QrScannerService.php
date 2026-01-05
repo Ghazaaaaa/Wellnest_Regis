@@ -65,6 +65,10 @@ class QrScannerService
                 ];
             }
 
+            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                ->where('activities_id', $activityId) // Gunakan activities_id sesuai SQL Anda
+                ->first();
+
             // --- LOGIKA KHUSUS KONSER (REWARD) ---
             // Tentukan ID Kegiatan yang dianggap sebagai Pintu Konser
             $concertActivityId = 99; // GANTI DENGAN ID KONSER ANDA
@@ -77,7 +81,8 @@ class QrScannerService
                         'message' => 'Maaf, Anda belum menyelesaikan semua kegiatan wajib. Status saat ini: ' . $visitorVisitorQr->status,
                         'data' => [
                             'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
-                            'activity_name' => $activityName,
+                            'product_name' => $activityName ?? 'Unknown',
+                            'checkin_time' => now()->format('Y-m-d H:i:s')
                         ]
                     ];
                 }
@@ -88,39 +93,58 @@ class QrScannerService
                         'success' => false,
                         'message' => 'Anda sudah masuk ke area konser sebelumnya.',
                         'data' => [
-                            'checkin_time' => $visitorVisitorQr->checkin_at
+                            'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                            'product_name' => $activityName ?? 'Unknown',
+                            'checkin_time' => now()->format('Y-m-d H:i:s')
                         ]
                     ];
                 }
 
                 // Jika OK, update checkin_at utama sebagai tanda sudah masuk konser
                 $visitorVisitorQr->update(['checkin_at' => now()]);
+                $activityRecord->update(['checkin_at' => now()]);
+
 
                 return [
                     'success' => true,
                     'message' => 'Selamat menikmati konser! Akses diberikan.',
                     'data' => [
-                        'visitor_name' => $visitorVisitorQr->visitor->name,
-                        'activity_name' => $activityName,
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'product_name' => $activityName ?? 'Unknown',
                         'checkin_time' => now()->format('Y-m-d H:i:s')
                     ]
                 ];
             }
 
             // --- LOGIKA KEGIATAN BIASA (SYARAT) ---
-            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
-                ->where('activities_id', $activityId) // Gunakan activities_id sesuai SQL Anda
-                ->first();
+            
 
             if (!$activityRecord) {
-                return ['success' => false, 'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.'];
+                return [
+                    'success' => false, 
+                    'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.',
+                    'data' => [
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'product_name' => $activityName ?? 'Unknown',
+                        'checkin_time' => '-'
+                    ]
+                ];
             }
 
+            // PROTEKSI SCAN GANDA DI BOOTH BIASA
             if ($activityRecord->checkin_at) {
+                $waktuScan = ($activityRecord->checkin_at instanceof \Carbon\Carbon) 
+                    ? $activityRecord->checkin_at 
+                    : \Carbon\Carbon::parse($activityRecord->checkin_at);
+
                 return [
                     'success' => false,
-                    'message' => 'Sudah scan di kegiatan ini.',
-                    'data' => ['checkin_time' => $activityRecord->checkin_at]
+                    'message' => 'Peringatan: Pengunjung sudah pernah scan di booth ' . $activityName . ' sebelumnya.',
+                    'data' => [
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'product_name' => $activityName ?? 'Unknown',
+                        'checkin_time' => $waktuScan->format('d/m/Y H:i:s') 
+                    ]
                 ];
             }
 
