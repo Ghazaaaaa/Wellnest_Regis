@@ -11,6 +11,7 @@ use App\Models\VisitorVisitorQr;
 use App\Models\Activity;
 use App\Models\VisitorActivity;
 use App\Services\VisitorService;
+use App\Services\VisitorMailerService;
 use Database\Seeders\VisitorQr;
 use DB;
 use Exception;
@@ -34,11 +35,12 @@ class Registration extends Component
     public $phoneCode = '';
 
     public $visitorTicketIds = [];
-    public $captcha;
 
+    public $visitorQrCode;
+    public $captcha;
     public $submitTicketError = null;
 
-    
+
     // Variable for step 2 (Ticket selection)
     public $totalPrice = 0;
     // End of Variable for step 2 (Ticket selection)
@@ -56,6 +58,15 @@ class Registration extends Component
         'ticket_ids' => [],
         'payment_method' => '',
     ];
+
+    // Variable for generating magic link & sending email
+    protected $visitorMailerService;
+    public $loginLink;
+    public function __construct()
+    {
+        parent::__construct();
+        $this->visitorMailerService = app(VisitorMailerService::class);
+    }
 
     public function mount()
     {
@@ -266,14 +277,31 @@ class Registration extends Component
             // 3. PROTEKSI: Jika visitor sudah terdaftar, langsung lempar ke Step 3
             if ($visitor != null) {
                 $this->visitor = $visitor;
-                
+
                 // Muat data order milik visitor tersebut agar bisa ditampilkan di Blade
                 $this->orders = VisitorOrder::with([
-                    'visitorOrderDetails.visitorProduct', 
+                    'visitorOrderDetails.visitorProduct',
                     'visitorOrderDetails.visitorVisitorQr.visitorQr'
                 ])
                 ->where('visitor_id', $visitor->id)
                 ->get();
+
+
+                if ($this->orders->count() > 0) {
+                    $firstOrder = $this->orders->first();
+                    $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $firstOrder->id);
+
+                    // Get QR code
+                    foreach ($this->orders as $order) {
+                        foreach ($order->visitorOrderDetails as $detail) {
+                            if ($detail->visitorVisitorQr) {
+                                $this->visitorQrCode = $detail->visitorVisitorQr->visitor_qr_id;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
 
                 $resetCaptcha();
 
@@ -282,7 +310,7 @@ class Registration extends Component
                     $this->step = 3;
                     return;
                 }
-                
+
                 // Jika visitor ada tapi belum punya order (kasus jarang), lanjut ke proses otomatis
             }
 
@@ -330,7 +358,7 @@ class Registration extends Component
 
         } catch (Exception $e) {
             Log::error('Auto ticket selection failed: ' . $e->getMessage());
-    
+
     // Ganti pesan error sementara untuk melihat penyebab aslinya
     $this->addError('general_error', 'Error: ' . $e->getMessage());
             // Jika gagal, tetap di step 1 atau beri pesan error yang jelas
@@ -381,6 +409,11 @@ class Registration extends Component
                 'visitor_qr_id' => $availableQr->id,
             ]);
 
+            $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
+
+            $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
+
+
             // Create visitor activities
             $activities = Activity::pluck('id');
             foreach ($activities as $activityId) {
@@ -397,7 +430,7 @@ class Registration extends Component
             DB::commit();
 
             $this->orders = VisitorOrder::with([
-                'visitorOrderDetails.visitorProduct', 
+                'visitorOrderDetails.visitorProduct',
                 'visitorOrderDetails.visitorVisitorQr.visitorQr'
             ])
             ->where('visitor_id', $visitor->id)
@@ -462,6 +495,8 @@ class Registration extends Component
                 'total_price' => $this->totalPrice,
             ]);
 
+            $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
+
             foreach ($this->formData['ticket_ids'] as $ticketId) {
                 $visitorOrderDetail = VisitorOrderDetail::create([
                     'visitor_order_id' => $visitorOrder->id,
@@ -491,6 +526,12 @@ class Registration extends Component
                     'visitor_order_detail_id' => $detail->id,
                     'visitor_qr_id' => $availableQrs[$index]->id,
                 ]);
+
+                            // ADD THIS: Set visitorQrCode to the visitor_qr_id value (use first QR code)
+            if ($index === 0) {
+                $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
+            }
+
                 // Send email to user
                 dispatch(new SendVisitorQrJob($visitorVisitorQr));
                 // End of send email to user

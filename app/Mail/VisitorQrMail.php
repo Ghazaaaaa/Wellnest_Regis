@@ -8,8 +8,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\URL; // Add this
-use Carbon\Carbon; // Add this
+use Illuminate\Support\Facades\URL;
+use Carbon\Carbon;
 use Log;
 use Storage;
 use Symfony\Component\Mime\Email;

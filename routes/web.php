@@ -79,18 +79,26 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|event-team|busi
 
 Route::get('visitor-registration', [\App\Http\Controllers\Visitor\RegistrationController::class, 'index'])->name('visitor.index');
 
-Route::get('/visitor/auto-login/{visitorId}/{orderId}',
-    fn($v, $o) => app(VisitorMailerService::class)->handleAutoLogin($v, $o))
-    ->name('visitor.auto-login')
-    ->middleware('signed');
+// Replace the signed route with token-based route
+Route::get('/visitor/auto-login/{token}', function($token) {
+    return app(VisitorMailerService::class)->handleAutoLogin($token);
+})->name('visitor.auto-login');
 
 Route::get('visitor-activity-status', function(){
     if (!session('visitor_authenticated')) {
         return redirect('/')->with('error', 'Please log in first.');
     }
 
+    $visitor = \App\Models\Visitor::find(session('visitor_id'));
+
+    if (!$visitor) {
+        Session::forget(['visitor_authenticated', 'visitor_id', 'visitor_order_id']);
+        return redirect('/')->with('error', 'Visitor not found.');
+    }
+
     return view('visitor.activity-status', [
-        'visitor' => \App\Models\Visitor::find(session('visitor_id'))
+        'visitor' => $visitor,
+        'order_id' => session('visitor_order_id')
     ]);
 })->name('visitor-activity-status');
 
