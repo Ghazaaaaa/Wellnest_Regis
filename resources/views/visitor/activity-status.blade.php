@@ -138,14 +138,71 @@
         {{-- ✅ ISI HALAMAN --}}
         {{-- @yield('content') --}}
 
+ <!-- 🧩 WRAPPER UTAMA -->
+<div class="page-wrapper min-vh-100 pb-4" style="background-color: #282828ef;">
+
+    <!-- 🧱 BAGIAN PUTIH DI TENGAH -->
+    <div class="content-wrapper mx-auto"
+         style="background:#fff; max-width:700px; width:100%;">
+
     <div class="container py-5 d-flex justify-content-center">
     <div class="activity-container">
         <h4 class="mt-5 fw-bold" style="color:#36AFB2; font-size:2rem;">
-            Welcome, {{ session('visitor_name') }}
+            Welcome, <span class="fw-normal">{{ session('visitor_name') }}</span>
         </h4>
         <h4 class="mb-5 fw-bold" style="color:#36AFB2; font-size:2rem;">
             Activity Status Tracking
         </h4>
+
+        @php
+            // Get visitor ID from session
+            $visitorId = session('visitor_id');
+
+            // Check completed activities
+            $completed = [1 => false, 2 => false, 3 => false, 4 => false, 5 => false, 6 => false, 7 => false];
+
+            if ($visitorId) {
+
+                $activityIdMap = [
+                    1 => 1,
+                    2 => 2,
+                    3 => 3,
+                    4 => 4,
+                    5 => 5,
+                    6 => 6,
+                    7 => 7
+                ];
+
+                // If you don't know the exact IDs, try to get all activities for this visitor
+                $visitorActivities = DB::table('visitor_activities')
+                    ->where('visitor_id', $visitorId)
+                    ->get();
+
+                // Debug: Show what we found
+                // {{-- DEBUG: Found {{ $visitorActivities->count() }} activities --}}
+
+                foreach ($visitorActivities as $activity) {
+                    $activityId = $activity->activities_id;
+
+                    // Check which step this activity ID belongs to
+                    if ($activityId == 1) {
+                        $completed[1] = true;
+                    } elseif ($activityId == 2) {
+                        $completed[2] = true;
+                    } elseif ($activityId == 3) {
+                        $completed[3] = true;
+                    } elseif ($activityId == 4) {
+                        $completed[4] = true;
+                    } elseif ($activityId == 5) {
+                        $completed[5] = true;
+                    } elseif ($activityId == 6) {
+                        $completed[6] = true;
+                    } elseif ($activityId == 7) {
+                        $completed[7] = true;
+                    }
+                }
+            }
+        @endphp
 
         <div class="timeline-wrapper">
 
@@ -154,7 +211,9 @@
             <div class="timeline-side left"></div>
 
             <div class="timeline-center mt-2">
-            <span class="dot completed">✓</span>
+            <span class="dot {{ $completed[1] ? 'completed' : '' }}">
+                {{ $completed[1] ? '✓' : '1' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -175,7 +234,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">2</span>
+            <span class="dot {{ $completed[2] ? 'completed' : '' }}">
+                {{ $completed[2] ? '✓' : '2' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -188,7 +249,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">3</span>
+            <span class="dot {{ $completed[3] ? 'completed' : '' }}">
+                {{ $completed[3] ? '✓' : '3' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -209,7 +272,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">4</span>
+            <span class="dot {{ $completed[4] ? 'completed' : '' }}">
+                {{ $completed[4] ? '✓' : '4' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -222,7 +287,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">5</span>
+            <span class="dot {{ $completed[5] ? 'completed' : '' }}">
+                {{ $completed[5] ? '✓' : '5' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -243,7 +310,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">6</span>
+            <span class="dot {{ $completed[6] ? 'completed' : '' }}">
+                {{ $completed[6] ? '✓' : '6' }}
+            </span>
             <span class="line"></span>
             </div>
 
@@ -256,7 +325,9 @@
 
             <div class="timeline-center">
             <span class="line"></span>
-            <span class="dot">7</span>
+            <span class="dot {{ $completed[7] ? 'completed' : '' }}">
+                {{ $completed[7] ? '✓' : '7' }}
+            </span>
             </div>
 
             <div class="timeline-side right">
@@ -266,6 +337,30 @@
             </div>
         </div>
 
+        </div>
+
+        {{-- Debug section (remove after testing) --}}
+        <div style="background: #f8f9fa; padding: 10px; margin-top: 20px; border-radius: 5px; display: none;">
+            <h6>Debug Info:</h6>
+            <p>Visitor ID: {{ $visitorId }}</p>
+            <p>Completed Steps:</p>
+            <ul>
+                @for($i = 1; $i <= 7; $i++)
+                    <li>Step {{ $i }}: {{ $completed[$i] ? 'COMPLETED' : 'NOT COMPLETED' }}</li>
+                @endfor
+            </ul>
+
+            @if($visitorId)
+                @php
+                    $activitiesList = DB::table('visitor_activities')
+                        ->where('visitor_id', $visitorId)
+                        ->get();
+                @endphp
+                <p>Activities found in database: {{ $activitiesList->count() }}</p>
+                @foreach($activitiesList as $act)
+                    <p>Activity ID: {{ $act->activities_id }}</p>
+                @endforeach
+            @endif
         </div>
     </div>
     </div>
