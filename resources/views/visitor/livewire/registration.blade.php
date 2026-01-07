@@ -400,7 +400,7 @@
                         <div class="qr-box my-4">
                             <img
                                 class="img-fluid"
-                                src="{{ asset('storage/app/private/event/qrcodes/' . $visitorQrCode . '.png') }}"
+                                src="{{ $qrImageUrl }}"
                                 alt="QR Code">
                         </div>
 

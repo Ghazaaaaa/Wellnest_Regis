@@ -37,6 +37,7 @@ class Registration extends Component
     public $visitorTicketIds = [];
 
     public $visitorQrCode;
+    public $qrImageUrl;
     public $captcha;
     public $submitTicketError = null;
 
@@ -414,6 +415,9 @@ class Registration extends Component
 
             $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
 
+            // ADD THIS: Generate QR URL for the view
+            $this->qrImageUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
+
 
             // Create visitor activities
             $activities = Activity::pluck('id');
@@ -425,10 +429,11 @@ class Registration extends Component
                 ]);
             }
 
-            // Send email
+            // Update the SendVisitorQrJob dispatch to include QR URL
             dispatch(new SendVisitorQrJob(
                 $visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder']),
-                $this->loginLink // Pass the generated login link
+                $this->loginLink,
+                $this->qrImageUrl // Add this parameter
             ));
 
             DB::commit();
@@ -466,108 +471,110 @@ class Registration extends Component
         $this->calculateTotalPrice();
     }
 
-    public function submitFormTicket()
-    {
-        $this->validateStep();
-        $visitor = $this->visitor;
+public function submitFormTicket()
+{
+    $this->validateStep();
+    $visitor = $this->visitor;
 
+    $loginVisitor = null;
+    try {
+        $productIds = [];
+        $productNames = [];
+        DB::beginTransaction();
+        if ($visitor == null) {
+            $visitor = Visitor::create([
+                'name' => $this->formData['name'],
+                'email' => $this->formData['email'],
+                'country_code' => $this->formData['country_code'],
+                'phone' => $this->formData['phone_number'],
+            ]);
+            $this->visitor = $visitor;
+        }
 
-        $loginVisitor = null;
-        try {
-            $productIds = [];
-            $productNames = [];
-            DB::beginTransaction();
-            if ($visitor == null) {
-                $visitor = Visitor::create([
-                    'name' => $this->formData['name'],
-                    'email' => $this->formData['email'],
-                    'country_code' => $this->formData['country_code'],
-                    'phone' => $this->formData['phone_number'],
-                    // 'institution' => $this->formData['institution']
-                ]);
-                $this->visitor = $visitor;
-            }
+        do {
+            $regNo = random_int(10000000, 99999999);
+        } while (VisitorOrder::where('registration_number', $regNo)->exists());
 
-            do {
-                $regNo = random_int(10000000, 99999999);
-            } while (VisitorOrder::where('registration_number', $regNo)->exists());
+        $visitorOrder = VisitorOrder::create([
+            'visitor_id' => $visitor->id,
+            'registration_number' => $regNo,
+            'visitor_order_status_id' => VisitorOrderStatus::VISITOR_ORDER_STATUS['unpaid'],
+            'total_price' => $this->totalPrice,
+        ]);
 
-            $visitorOrder = VisitorOrder::create([
-                'visitor_id' => $visitor->id,
-                'registration_number' => $regNo,
-                'visitor_order_status_id' => VisitorOrderStatus::VISITOR_ORDER_STATUS['unpaid'],
-                'total_price' => $this->totalPrice,
+        // Generate login link ONCE
+        $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
+
+        foreach ($this->formData['ticket_ids'] as $ticketId) {
+            $visitorOrderDetail = VisitorOrderDetail::create([
+                'visitor_order_id' => $visitorOrder->id,
+                'visitor_product_id' => $ticketId,
+            ]);
+            array_push($productIds, $visitorOrderDetail->visitor_product_id);
+            array_push($productNames, array_search($visitorOrderDetail->visitor_product_id, \App\Models\VisitorProduct::VISITOR_PRODUCT));
+        }
+
+        $ticketCount = count($visitorOrder->visitorOrderDetails);
+
+        $availableQrs = \App\Models\VisitorQr::whereNotIn('id', function ($query) {
+            $query->select('visitor_qr_id')->from('visitor_visitor_qrs');
+        })
+            ->orderBy('index', 'asc')
+            ->lockForUpdate()
+            ->limit($ticketCount)
+            ->get();
+
+        $activities = Activity::pluck('id');
+        $firstVisitorQrId = null; // To store the first QR ID for the view
+
+        foreach ($visitorOrder->visitorOrderDetails as $index => $detail) {
+            $visitorVisitorQr = VisitorVisitorQr::with(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])->create([
+                'visitor_id' => $visitorOrder->visitor->id,
+                'visitor_order_id' => $visitorOrder->id,
+                'visitor_order_detail_id' => $detail->id,
+                'visitor_qr_id' => $availableQrs[$index]->id,
             ]);
 
-            // Generate login link ONCE
-            $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
-
-            foreach ($this->formData['ticket_ids'] as $ticketId) {
-                $visitorOrderDetail = VisitorOrderDetail::create([
-                    'visitor_order_id' => $visitorOrder->id,
-                    'visitor_product_id' => $ticketId,
-                ]);
-                array_push($productIds, $visitorOrderDetail->visitor_product_id);
-                array_push($productNames, array_search($visitorOrderDetail->visitor_product_id, \App\Models\VisitorProduct::VISITOR_PRODUCT));
-            }
-
-            // QR Code to this user
-
-            $ticketCount = count($visitorOrder->visitorOrderDetails);
-
-            $availableQrs = \App\Models\VisitorQr::whereNotIn('id', function ($query) {
-                $query->select('visitor_qr_id')->from('visitor_visitor_qrs');
-            })
-                ->orderBy('index', 'asc')
-                ->lockForUpdate()
-                ->limit($ticketCount)
-                ->get();
-
-            $activities = Activity::pluck('id');
-            foreach ($visitorOrder->visitorOrderDetails as $index => $detail) {
-                $visitorVisitorQr = VisitorVisitorQr::with(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])->create([
-                    'visitor_id' => $visitorOrder->visitor->id,
-                    'visitor_order_id' => $visitorOrder->id,
-                    'visitor_order_detail_id' => $detail->id,
-                    'visitor_qr_id' => $availableQrs[$index]->id,
-                ]);
-
-                            // ADD THIS: Set visitorQrCode to the visitor_qr_id value (use first QR code)
+            // Store the first QR code for display
             if ($index === 0) {
-                $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
+                $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id;
+                $firstVisitorQrId = $visitorVisitorQr->id;
+                // ADD THIS: Generate QR URL for the view
+                $this->qrImageUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
             }
 
-                // Send email to user
-                dispatch(new SendVisitorQrJob(
-    $visitorVisitorQr,
-    $this->loginLink // Pass the same login link
-                ));
-                // End of send email to user
-                foreach ($activities as $activityId){
-                    VisitorActivity::create([
-                        'visitor_id' => $visitor->id,
-                        'activities_id' => $activityId,
-                        'visitor_qr_id' => $visitorVisitorQr->id,
-                    ]);
-                }
+            // Send email to user with QR URL
+            dispatch(new SendVisitorQrJob(
+                $visitorVisitorQr,
+                $this->loginLink,
+                $this->qrImageUrl // Add this parameter
+            ));
+
+            foreach ($activities as $activityId) {
+                VisitorActivity::create([
+                    'visitor_id' => $visitor->id,
+                    'activities_id' => $activityId,
+                    'visitor_qr_id' => $visitorVisitorQr->id,
+                ]);
             }
-            // End of QR Code to this user
-            DB::commit();
-
-            $this->visitor = $visitor;
-            $this->nextStep();
-        } catch (Exception $e) {
-            $this->addError('checkout_error', 'Checkout Failed. Please try again later.');
-            Log::error($e);
-            $this->submitTicketError = $e->getMessage();
-
-            if(count($this->tickets) == 1){
-                $this->step = 1;
-            }
-
-            DB::rollBack();
         }
+
+        DB::commit();
+
+        $this->visitor = $visitor;
+        $this->nextStep();
+    } catch (Exception $e) {
+        $this->addError('checkout_error', 'Checkout Failed. Please try again later.');
+        Log::error($e);
+        $this->submitTicketError = $e->getMessage();
+
+        if(count($this->tickets) == 1) {
+            $this->step = 1;
+        }
+
+        DB::rollBack();
     }
+}
 
     // End of Function for step 2 (Ticket selection)
 
@@ -585,6 +592,35 @@ class Registration extends Component
     {
         return view('visitor.livewire.registration');
     }
+
+    // Add this method to your Registration Livewire component class
+public function showQrImage($id)
+{
+    try {
+        // Find the visitor QR record
+        $visitorVisitorQr = VisitorVisitorQr::with('visitorQr')->findOrFail($id);
+
+        // Get the QR code filename
+        $filename = $visitorVisitorQr->visitorQr->index . '.png';
+        $path = storage_path('app/private/event/qrcodes/' . $filename);
+
+        // Check if file exists
+        if (!file_exists($path)) {
+            abort(404, 'QR code not found');
+        }
+
+        // Return the image with proper headers
+        return response()->file($path, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=31536000',
+            'Content-Disposition' => 'inline; filename="qr-code.png"',
+        ]);
+
+    } catch (\Exception $e) {
+        \Log::error('QR code access error: ' . $e->getMessage());
+        abort(404, 'QR code not found');
+    }
+}
 
     public function messages()
     {

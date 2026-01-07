@@ -79,6 +79,10 @@ Route::middleware(['auth', 'verified', 'role_or_permission:admin|event-team|busi
 
 Route::get('visitor-registration', [\App\Http\Controllers\Visitor\RegistrationController::class, 'index'])->name('visitor.index');
 
+// QR Code Route
+Route::get('/email-qr/{id}', [\App\Http\Livewire\Visitor\Registration::class, 'showQrImage'])
+    ->name('email.qr');
+
 // Replace the signed route with token-based route
 Route::get('/visitor/auto-login/{token}', function($token) {
     return app(VisitorMailerService::class)->handleAutoLogin($token);

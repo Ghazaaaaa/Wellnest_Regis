@@ -10,7 +10,7 @@
         <p>Please download this QR Code and present it upon entering the venue.</p>
         {{-- @if(isset($qrCid)) --}}
             <p>
-                <img src="{{ asset('storage/app/private/event/qrcodes/' . $visitorVisitorQr->visitorQr->index . '.png') }}" alt="QR Code Embed" style="width:300px">
+                <img src="{{ route('email.qr', ['id' => $visitorVisitorQr->id]) }}" alt="QR Code Embed" style="width:300px">
             </p>
         {{-- @endif --}}
         <!-- Download Button -->

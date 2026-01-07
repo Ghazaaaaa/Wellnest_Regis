@@ -17,19 +17,20 @@ class SendVisitorQrJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-
     public $visitorVisitorQr;
-    public $loginLink; // Add this property
+    public $loginLink;
+    public $qrUrl; // Add this property
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(VisitorVisitorQr $visitorVisitorQr, $loginLink = null)
+    public function __construct(VisitorVisitorQr $visitorVisitorQr, $loginLink = null, $qrUrl = null)
     {
         $this->visitorVisitorQr = $visitorVisitorQr;
-        $this->loginLink = $loginLink; // Store the login link
+        $this->loginLink = $loginLink;
+        $this->qrUrl = $qrUrl; // Store the QR URL
     }
 
     /**
@@ -39,7 +40,6 @@ class SendVisitorQrJob implements ShouldQueue
      */
     public function handle(VisitorMailerService $mailer)
     {
-
         // Memulai transaksi
         DB::beginTransaction();
         try {
@@ -52,9 +52,8 @@ class SendVisitorQrJob implements ShouldQueue
                 throw new \Exception('Visitor email not found');
             }
 
-            // Kirim email with the login link parameter
-            // Modified sendQrMail should handle both cases
-            $mailer->sendQrMail($this->visitorVisitorQr, $this->loginLink);
+            // Kirim email with the login link and QR URL parameters
+            $mailer->sendQrMail($this->visitorVisitorQr, $this->loginLink, $this->qrUrl);
 
             // Tandai email terkirim
             $this->visitorVisitorQr->is_email_sending = false;

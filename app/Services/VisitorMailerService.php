@@ -17,20 +17,41 @@ class VisitorMailerService
     /**
      * Send QR code email to visitor
      */
-    public function sendQrMail(VisitorVisitorQr $visitorVisitorQr)
+    public function sendQrMail(VisitorVisitorQr $visitorVisitorQr, $loginLink = null, $qrUrl = null)
     {
-        $loginLink = $this->generateLoginLink(
-            $visitorVisitorQr->visitor_id,
-            $visitorVisitorQr->visitor_order_id
-        );
+        // Generate login link if not provided
+        if (!$loginLink) {
+            $loginLink = $this->generateLoginLink(
+                $visitorVisitorQr->visitor_id,
+                $visitorVisitorQr->visitor_order_id
+            );
+        }
 
+        // Generate QR URL if not provided
+        if (!$qrUrl) {
+            $qrUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
+        }
+
+        // Send email with both login link and QR URL
         Mail::send('emails.visitor.qr', [
             'visitorVisitorQr' => $visitorVisitorQr,
             'loginLink' => $loginLink,
+            'qrUrl' => $qrUrl, // Add QR URL to email data
+            'visitor' => $visitorVisitorQr->visitor,
+            'order' => $visitorVisitorQr->visitorOrder,
+            'product' => $visitorVisitorQr->visitorOrderDetail->visitorProduct ?? null,
         ], function ($message) use ($visitorVisitorQr) {
             $message->to($visitorVisitorQr->visitor->email)
-                ->subject('QR Code - CNN Indonesia Event Information');
+                ->subject('QR Code - Wellnest Festival 2026');
         });
+    }
+
+    /**
+     * Alternative method for sending QR email with all parameters
+     */
+    public function sendQrMailWithParams(VisitorVisitorQr $visitorVisitorQr, $loginLink = null, $qrUrl = null)
+    {
+        return $this->sendQrMail($visitorVisitorQr, $loginLink, $qrUrl);
     }
 
     /**
@@ -64,34 +85,41 @@ class VisitorMailerService
     /**
      * Generate signed login link with token for email
      */
-// In VisitorMailerService.php
-public function generateLoginLink(int $visitorId, int $orderId): string
-{
-    $cacheKey = "login_link_{$visitorId}_{$orderId}";
+    public function generateLoginLink(int $visitorId, int $orderId): string
+    {
+        $cacheKey = "login_link_{$visitorId}_{$orderId}";
 
-    // Check if link already exists in cache
-    if (Cache::has($cacheKey)) {
-        return Cache::get($cacheKey);
+        // Check if link already exists in cache
+        if (Cache::has($cacheKey)) {
+            return Cache::get($cacheKey);
+        }
+
+        // Generate a unique token
+        $token = $this->generateLoginToken($visitorId, $orderId);
+
+        // Store the token in cache
+        $this->storeToken($token, $visitorId, $orderId);
+
+        // Generate signed URL with token
+        $link = URL::temporarySignedRoute(
+            'visitor.auto-login',
+            Carbon::now()->addDays(30),
+            ['token' => $token]
+        );
+
+        // Store the link in cache for reuse
+        Cache::put($cacheKey, $link, now()->addDays(30));
+
+        return $link;
     }
 
-    // Generate a unique token
-    $token = $this->generateLoginToken($visitorId, $orderId);
-
-    // Store the token in cache
-    $this->storeToken($token, $visitorId, $orderId);
-
-    // Generate signed URL with token
-    $link = URL::temporarySignedRoute(
-        'visitor.auto-login',
-        Carbon::now()->addDays(30),
-        ['token' => $token]
-    );
-
-    // Store the link in cache for reuse
-    Cache::put($cacheKey, $link, now()->addDays(30));
-
-    return $link;
-}
+    /**
+     * Generate QR URL for a visitor QR record
+     */
+    public function generateQrUrl(VisitorVisitorQr $visitorVisitorQr): string
+    {
+        return route('email.qr', ['id' => $visitorVisitorQr->id]);
+    }
 
     /**
      * Validate and retrieve token data

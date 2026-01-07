@@ -54,11 +54,11 @@ class VisitorQrMail extends Mailable
         if (!file_exists($path)) {
             return $this->view('emails.visitor.qr')
                 ->with([
-                    'visitorVisitorQr' => $this->visitorVisitorQr,
-                    'qrCid' => null,
+                    'visitorQr' => $this->visitorVisitorQr,
                     'loginLink' => $this->loginLink,
+                    'qrImageUrl' => route('email.qr', ['id' => $this->visitorVisitorQr->id]), // Add this
                 ])
-                ->subject('QR Code - CNN Indonesia Event Information');
+                ->subject('QR Code - Wellnest Festival 2026');
         }
 
         $cid = 'qr_' . $this->visitorVisitorQr->visitorQr->name . '@cnn.id';
@@ -72,9 +72,9 @@ class VisitorQrMail extends Mailable
 
         return $this->view('emails.visitor.qr')
             ->with([
-                'visitorVisitorQr' => $this->visitorVisitorQr,
-                'qrCid' => $this->qrCid,
+                'visitorQr' => $this->visitorVisitorQr,
                 'loginLink' => $this->loginLink,
+                'qrImageUrl' => route('email.qr', ['id' => $this->visitorVisitorQr->id]), // Add this
             ])
             ->withSymfonyMessage(function (Email $message) use ($path, $cid, $downloadName) {
                 $image = new DataPart(fopen($path, 'r'), $downloadName, 'image/png');
@@ -82,6 +82,6 @@ class VisitorQrMail extends Mailable
                 $image->setContentId($cid);
                 $message->addPart($image);
             })
-            ->subject('QR Code - CNN Indonesia Event');
+            ->subject('QR Code - Wellnest Festival 2026');
     }
 }
