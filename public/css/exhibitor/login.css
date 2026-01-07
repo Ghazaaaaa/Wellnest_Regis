@@ -41,7 +41,7 @@
 }
 
 .btn-login{
-    background-color: #CC0000;
+    background-color: #2BB0AE;
     color: #fff;
     font-weight: 700;
     border: 1px solid transparent;
@@ -50,7 +50,7 @@
   .btn-login:hover {
     background-color: transparent;
     color: black;
-    border: 1px solid #CC0000;
+    border: 1px solid #2BB0AE;
   }
   
 

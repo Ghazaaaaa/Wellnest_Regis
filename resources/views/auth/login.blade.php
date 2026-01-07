@@ -15,7 +15,7 @@
             <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100">
                 <div class="login-box text-center">
                     <div class="logo mb-4">
-                        <img src={{asset('images/logo_fix.png')}} width="75%" alt="halal_expo_logo">
+                        <img src={{asset('images/wellnest-logo-1.png')}} width="75%" alt="halal_expo_logo">
                     </div>
                     
                     <form method="POST" action="{{ route('login') }}">
