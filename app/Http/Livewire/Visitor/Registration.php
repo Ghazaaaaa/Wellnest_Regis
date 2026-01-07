@@ -409,6 +409,7 @@ class Registration extends Component
                 'visitor_qr_id' => $availableQr->id,
             ]);
 
+            // Generate login link ONCE
             $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
 
             $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
@@ -425,7 +426,10 @@ class Registration extends Component
             }
 
             // Send email
-            dispatch(new SendVisitorQrJob($visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])));
+            dispatch(new SendVisitorQrJob(
+                $visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder']),
+                $this->loginLink // Pass the generated login link
+            ));
 
             DB::commit();
 
@@ -495,6 +499,7 @@ class Registration extends Component
                 'total_price' => $this->totalPrice,
             ]);
 
+            // Generate login link ONCE
             $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
 
             foreach ($this->formData['ticket_ids'] as $ticketId) {
@@ -533,7 +538,10 @@ class Registration extends Component
             }
 
                 // Send email to user
-                dispatch(new SendVisitorQrJob($visitorVisitorQr));
+                dispatch(new SendVisitorQrJob(
+    $visitorVisitorQr,
+    $this->loginLink // Pass the same login link
+                ));
                 // End of send email to user
                 foreach ($activities as $activityId){
                     VisitorActivity::create([

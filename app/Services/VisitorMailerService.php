@@ -64,21 +64,34 @@ class VisitorMailerService
     /**
      * Generate signed login link with token for email
      */
-    public function generateLoginLink(int $visitorId, int $orderId): string
-    {
-        // Generate a unique token
-        $token = $this->generateLoginToken($visitorId, $orderId);
+// In VisitorMailerService.php
+public function generateLoginLink(int $visitorId, int $orderId): string
+{
+    $cacheKey = "login_link_{$visitorId}_{$orderId}";
 
-        // Store the token in cache
-        $this->storeToken($token, $visitorId, $orderId);
-
-        // Generate signed URL with token (no visitorId or orderId in URL)
-        return URL::temporarySignedRoute(
-            'visitor.auto-login',
-            Carbon::now()->addDays(30), // Link expires in 30 days
-            ['token' => $token]
-        );
+    // Check if link already exists in cache
+    if (Cache::has($cacheKey)) {
+        return Cache::get($cacheKey);
     }
+
+    // Generate a unique token
+    $token = $this->generateLoginToken($visitorId, $orderId);
+
+    // Store the token in cache
+    $this->storeToken($token, $visitorId, $orderId);
+
+    // Generate signed URL with token
+    $link = URL::temporarySignedRoute(
+        'visitor.auto-login',
+        Carbon::now()->addDays(30),
+        ['token' => $token]
+    );
+
+    // Store the link in cache for reuse
+    Cache::put($cacheKey, $link, now()->addDays(30));
+
+    return $link;
+}
 
     /**
      * Validate and retrieve token data

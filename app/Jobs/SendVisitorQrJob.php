@@ -19,15 +19,17 @@ class SendVisitorQrJob implements ShouldQueue
 
 
     public $visitorVisitorQr;
+    public $loginLink; // Add this property
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(VisitorVisitorQr $visitorVisitorQr)
+    public function __construct(VisitorVisitorQr $visitorVisitorQr, $loginLink = null)
     {
         $this->visitorVisitorQr = $visitorVisitorQr;
+        $this->loginLink = $loginLink; // Store the login link
     }
 
     /**
@@ -37,15 +39,22 @@ class SendVisitorQrJob implements ShouldQueue
      */
     public function handle(VisitorMailerService $mailer)
     {
-        
+
         // Memulai transaksi
         DB::beginTransaction();
         try {
             // if ($this->visitorVisitorQr->email_sent_at) {
             //     return;
             // }
-            // Kirim email
-            $mailer->sendQrMail($this->visitorVisitorQr);
+
+            // Check if visitor relationship exists
+            if (!$this->visitorVisitorQr->visitor || !$this->visitorVisitorQr->visitor->email) {
+                throw new \Exception('Visitor email not found');
+            }
+
+            // Kirim email with the login link parameter
+            // Modified sendQrMail should handle both cases
+            $mailer->sendQrMail($this->visitorVisitorQr, $this->loginLink);
 
             // Tandai email terkirim
             $this->visitorVisitorQr->is_email_sending = false;
@@ -57,6 +66,14 @@ class SendVisitorQrJob implements ShouldQueue
         } catch (\Exception $e) {
             // Rollback jika terjadi error
             DB::rollBack();
+
+            // Log the error for debugging
+            \Log::error('SendVisitorQrJob failed: ' . $e->getMessage(), [
+                'visitor_id' => $this->visitorVisitorQr->visitor_id ?? 'unknown',
+                'visitor_visitor_qr_id' => $this->visitorVisitorQr->id,
+                'error' => $e->getMessage()
+            ]);
+
             throw $e;
         }
     }
