@@ -58,7 +58,7 @@ class VisitorQrMail extends Mailable
                     'loginLink' => $this->loginLink,
                     'qrImageUrl' => route('email.qr', ['id' => $this->visitorVisitorQr->id]), // Add this
                 ])
-                ->subject('QR Code - Wellnest Festival 2026');
+                ->subject('QR Code - Wellnest Festival Event Registration');
         }
 
         $cid = 'qr_' . $this->visitorVisitorQr->visitorQr->name . '@cnn.id';

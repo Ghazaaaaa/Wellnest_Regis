@@ -42,7 +42,7 @@ class VisitorMailerService
             'product' => $visitorVisitorQr->visitorOrderDetail->visitorProduct ?? null,
         ], function ($message) use ($visitorVisitorQr) {
             $message->to($visitorVisitorQr->visitor->email)
-                ->subject('QR Code - Wellnest Festival 2026');
+                ->subject('QR Code - Wellnest Festival Event Registration');
         });
     }
 

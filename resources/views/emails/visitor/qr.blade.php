@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>QR Code - CNN Indonesia Event Information</title>
+    <title>QR Code - Wellnest Festival Event Registration</title>
 </head>
 <body style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
     <div>
@@ -40,8 +40,7 @@
 
         <p style="font-size: 18px; margin-top: 10px;">
             You can login via
-            <a href="{{ $loginLink }}" style="color: #007bff; text-decoration: none; font-weight: bold;">this link.</a>
-
+            <a href="{{ $loginLink }}" style="color: #007bff; text-decoration: none; font-weight: bold;">this link</a>.
         <p style="margin-bottom: 10px">📍{!! str_replace('\n', '<br>',$visitorVisitorQr->visitorOrderDetail->visitorProduct->location)  !!}</p>
         <p style="margin-top: 10px">🕒 Open Gate :
             {{ \Carbon\Carbon::createFromFormat('H:i:s', $visitorVisitorQr->visitorOrderDetail->visitorProduct->open_gate_time)->format('h:i A') }}
