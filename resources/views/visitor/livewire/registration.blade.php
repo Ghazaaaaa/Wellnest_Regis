@@ -1,9 +1,9 @@
-<div class="form-box mt-110" style={{$step == 1 ? '' : 'background-color:whitesmoke'}}>
+<div class="form-box mt-48" style={{$step == 1 ? '' : 'background-color:whitesmoke'}}>
     @if ($step == 1)
         <div id="stepFormPersonalData">
             <div class="col form-header gap-4 mb-5">
                 <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="" width="50%">
-                <!-- <h2 class="registration-badge">CNN Indonesia Wellnest Festival</h2> -->
+                <h2 class="registration-badge">Activity Registration</h2>
             </div>
             <form id="addNewRegistration" wire:submit.prevent="submitFormRegister">
                 @csrf

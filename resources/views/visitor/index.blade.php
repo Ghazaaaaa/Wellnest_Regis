@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.registration-layout')
 @section('title')
     Visitor Registration - CNN Indonesia Event
 @endsection
