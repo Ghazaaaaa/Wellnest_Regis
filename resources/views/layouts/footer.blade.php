@@ -6,7 +6,7 @@
                 <div class="row align-items-center">
                     <div class="col-lg-5  order-3 order-lg-1">
                         <div class="footer-copyright">
-                            <p>Copyright 2025 CNN Indonesia</p>
+                            <p>Copyright 2026 CNN Indonesia</p>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-6 order-1 order-lg-2">

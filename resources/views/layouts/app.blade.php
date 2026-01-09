@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- favicon -->
-    <link rel="icon" href={{asset('images/favicon.png')}} type="image/gif" sizes="20x20">
+    <link rel="icon" href={{asset('images/wellnest-logo-1.png')}} type="image/gif" sizes="20x20">
     <!-- Fancybox css -->
     <link rel="stylesheet" href= {{asset('css/jquery.fancybox.min.css')}} >
     <!-- animate css -->
@@ -39,11 +39,8 @@
     <!-- Start Preloader Area -->
     <div class="preloader">
         <div class="loader">
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
+            <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="Wellnest Logo">
+        </div>
     </div>
     <!-- End Preloader Area -->
 
@@ -63,8 +60,8 @@
 
       <!-- Custom Cursor -->
 
-      <div class="cursor"></div>
-      <div class="cursor2"></div>
+      {{-- <div class="cursor"></div>
+      <div class="cursor2"></div> --}}
 
       <!-- Custom Cursor End -->
 

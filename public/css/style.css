@@ -2,10 +2,10 @@
 Template name : Eventlab - Event & Conference Organization HTML Template
 Author : Egens lab
 Version : 1.0
-Created : 
-Last update : 
+Created :
+Last update :
 ================= */
-/* CSS Index 
+/* CSS Index
 -----------------------------------
 1. Global CSS
 2. Reuseable Component
@@ -269,102 +269,103 @@ Custom Cursor
 ==============================*/
 /* preloader*/
 .preloader {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  z-index: 99999;
-  background: #ffffff;
-  top: 0;
-  left: 0;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
-  -webkit-box-pack: center;
-      -ms-flex-pack: center;
-          justify-content: center;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    background: #ffffff;
+    top: 0;
+    left: 0;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
 }
 
 .preloader .prelodder-logo {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 
 .preloader .preloader-dot-loading {
-  display: block;
+    display: block;
 }
 
 .preloader .preloader-dot-loading .cssload-loading i {
-  width: 30px;
-  height: 30px;
-  display: inline-block;
-  border-radius: 50%;
-  background: #131313;
+    width: 30px;
+    height: 30px;
+    display: inline-block;
+    border-radius: 50%;
+    background: #131313;
 }
 
 .preloader .preloader-dot-loading .cssload-loading i:first-child {
-  opacity: 0;
-  -webkit-animation: cssload-loading-ani2 0.58s linear infinite;
-          animation: cssload-loading-ani2 0.58s linear infinite;
-  -webkit-transform: translate(-30px);
-          transform: translate(-30px);
+    opacity: 0;
+    -webkit-animation: cssload-loading-ani2 0.58s linear infinite;
+    animation: cssload-loading-ani2 0.58s linear infinite;
+    -webkit-transform: translate(-30px);
+    transform: translate(-30px);
 }
 
-.preloader .preloader-dot-loading .cssload-loading i:nth-child(2), .preloader .preloader-dot-loading .cssload-loading i:nth-child(3) {
-  -webkit-animation: cssload-loading-ani3 0.58s linear infinite;
-          animation: cssload-loading-ani3 0.58s linear infinite;
+.preloader .preloader-dot-loading .cssload-loading i:nth-child(2),
+.preloader .preloader-dot-loading .cssload-loading i:nth-child(3) {
+    -webkit-animation: cssload-loading-ani3 0.58s linear infinite;
+    animation: cssload-loading-ani3 0.58s linear infinite;
 }
 
 .preloader .preloader-dot-loading .cssload-loading i:last-child {
-  -webkit-animation: cssload-loading-ani1 0.58s linear infinite;
-          animation: cssload-loading-ani1 0.58s linear infinite;
+    -webkit-animation: cssload-loading-ani1 0.58s linear infinite;
+    animation: cssload-loading-ani1 0.58s linear infinite;
 }
 
 @-webkit-keyframes cssload-loading-ani1 {
-  100% {
-    -webkit-transform: translate(39px);
-            transform: translate(39px);
-    opacity: 0;
-  }
+    100% {
+        -webkit-transform: translate(39px);
+        transform: translate(39px);
+        opacity: 0;
+    }
 }
 
 @keyframes cssload-loading-ani1 {
-  100% {
-    -webkit-transform: translate(39px);
-            transform: translate(39px);
-    opacity: 0;
-  }
+    100% {
+        -webkit-transform: translate(39px);
+        transform: translate(39px);
+        opacity: 0;
+    }
 }
 
 @-webkit-keyframes cssload-loading-ani2 {
-  100% {
-    -webkit-transform: translate(30px);
-            transform: translate(30px);
-    opacity: 1;
-  }
+    100% {
+        -webkit-transform: translate(30px);
+        transform: translate(30px);
+        opacity: 1;
+    }
 }
 
 @keyframes cssload-loading-ani2 {
-  100% {
-    -webkit-transform: translate(30px);
-            transform: translate(30px);
-    opacity: 1;
-  }
+    100% {
+        -webkit-transform: translate(30px);
+        transform: translate(30px);
+        opacity: 1;
+    }
 }
 
 @-webkit-keyframes cssload-loading-ani3 {
-  100% {
-    -webkit-transform: translate(30px);
-            transform: translate(30px);
-  }
+    100% {
+        -webkit-transform: translate(30px);
+        transform: translate(30px);
+    }
 }
 
 @keyframes cssload-loading-ani3 {
-  100% {
-    -webkit-transform: translate(30px);
-            transform: translate(30px);
-  }
+    100% {
+        -webkit-transform: translate(30px);
+        transform: translate(30px);
+    }
 }
 
 /* breadcrumb area*/
@@ -560,146 +561,154 @@ Custom Cursor
 }
 
 .preloader {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  z-index: 99999;
-  background: #FFFFFF;
-  top: 0;
-  left: 0;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
-  -webkit-box-pack: center;
-      -ms-flex-pack: center;
-          justify-content: center;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    background: #ffffff;
+    top: 0;
+    left: 0;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
 }
 
 @-webkit-keyframes loader {
-  0%, 10%, 100% {
-    width: 80px;
-    height: 80px;
-  }
-  65% {
-    width: 150px;
-    height: 150px;
-  }
+    0%,
+    10%,
+    100% {
+        width: 80px;
+        height: 80px;
+    }
+
+    65% {
+        width: 150px;
+        height: 150px;
+    }
 }
 
 @keyframes loader {
-  0%, 10%, 100% {
-    width: 80px;
-    height: 80px;
-  }
-  65% {
-    width: 150px;
-    height: 150px;
-  }
+    0%,
+    10%,
+    100% {
+        width: 80px;
+        height: 80px;
+    }
+
+    65% {
+        width: 150px;
+        height: 150px;
+    }
 }
 
 @-webkit-keyframes loaderBlock {
-  0%, 30% {
-    -webkit-transform: rotate(0);
-            transform: rotate(0);
-  }
-  55% {
-    background-color: #2d373c;
-  }
-  100% {
-    -webkit-transform: rotate(90deg);
-            transform: rotate(90deg);
-  }
+    0%,
+    30% {
+        -webkit-transform: rotate(0);
+        transform: rotate(0);
+    }
+
+    55% {
+        background-color: #2d373c;
+    }
+
+    100% {
+        -webkit-transform: rotate(90deg);
+        transform: rotate(90deg);
+    }
 }
 
 @keyframes loaderBlock {
-  0%, 30% {
-    -webkit-transform: rotate(0);
-            transform: rotate(0);
-  }
-  55% {
-    background-color: #2d373c;
-  }
-  100% {
-    -webkit-transform: rotate(90deg);
-            transform: rotate(90deg);
-  }
+    0%,
+    30% {
+        -webkit-transform: rotate(0);
+        transform: rotate(0);
+    }
+
+    55% {
+        background-color: #2d373c;
+    }
+
+    100% {
+        -webkit-transform: rotate(90deg);
+        transform: rotate(90deg);
+    }
 }
 
 @-webkit-keyframes loaderBlockInverse {
-  0%, 20% {
-    -webkit-transform: rotate(0);
-            transform: rotate(0);
-  }
-  55% {
-    background-color: #2d373c;
-  }
-  100% {
-    -webkit-transform: rotate(-90deg);
-            transform: rotate(-90deg);
-  }
+    0%,
+    20% {
+        -webkit-transform: rotate(0);
+        transform: rotate(0);
+    }
+
+    55% {
+        background-color: #2d373c;
+    }
+
+    100% {
+        -webkit-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+    }
 }
 
 @keyframes loaderBlockInverse {
-  0%, 20% {
-    -webkit-transform: rotate(0);
-            transform: rotate(0);
-  }
-  55% {
-    background-color: #2d373c;
-  }
-  100% {
-    -webkit-transform: rotate(-90deg);
-            transform: rotate(-90deg);
-  }
+    0%,
+    20% {
+        -webkit-transform: rotate(0);
+        transform: rotate(0);
+    }
+
+    55% {
+        background-color: #2d373c;
+    }
+
+    100% {
+        -webkit-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+    }
+}
+
+.preloader {
+    position: fixed;
+    inset: 0;
+    background: #ffffff; /* background loading */
+    z-index: 9999;
 }
 
 .preloader .loader {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 80px;
-  height: 80px;
-  -webkit-transform: translate(-50%, -50%) rotate(45deg) translate3d(0, 0, 0);
-          transform: translate(-50%, -50%) rotate(45deg) translate3d(0, 0, 0);
-  -webkit-animation: loader 1.2s infinite ease-in-out;
-          animation: loader 1.2s infinite ease-in-out;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
-.preloader .loader span {
-  position: absolute;
-  display: block;
-  width: 40px;
-  height: 40px;
-  background-color: #9a7526;
-  -webkit-animation: loaderBlock 1.2s infinite ease-in-out both;
-          animation: loaderBlock 1.2s infinite ease-in-out both;
+.preloader .loader img {
+    width: 120px; /* ukuran logo */
+    height: auto;
+    animation: pulseLogo 1.4s ease-in-out infinite;
 }
 
-.preloader .loader span:nth-child(1) {
-  top: 0;
-  left: 0;
-}
-
-.preloader .loader span:nth-child(2) {
-  top: 0;
-  right: 0;
-  -webkit-animation: loaderBlockInverse 1.2s infinite ease-in-out both;
-          animation: loaderBlockInverse 1.2s infinite ease-in-out both;
-}
-
-.preloader .loader span:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  -webkit-animation: loaderBlockInverse 1.2s infinite ease-in-out both;
-          animation: loaderBlockInverse 1.2s infinite ease-in-out both;
-}
-
-.preloader .loader span:nth-child(4) {
-  bottom: 0;
-  right: 0;
+/* Animasi logo */
+@keyframes pulseLogo {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 0.6;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 /*Reuseable Button*/
@@ -2156,7 +2165,7 @@ header .header-style-two .main-nav ul li a.active span {
 }
 
 /* =============================
-      Hero area end 
+      Hero area end
 ==============================*/
 /* =============================
    7. Main searchbar area start
@@ -7386,3 +7395,5 @@ header .header-style-two .main-nav ul li a.active span {
       background-position: 200% 0;
   }
 }
+
+

@@ -5,7 +5,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/gif" sizes="20x20">
+<link rel="icon" href="{{ asset('images/wellnest-logo-1.png') }}" type="image/gif" sizes="20x20">
 
 <!-- Styles -->
 <link rel="stylesheet" href="{{ asset('css/jquery.fancybox.min.css') }}">
@@ -123,7 +123,7 @@
 <!-- Start Preloader Area -->
 <div class="preloader">
     <div class="loader">
-        <span></span><span></span><span></span><span></span>
+        <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="Wellnest Logo">
     </div>
 </div>
     <!-- End Preloader Area -->
