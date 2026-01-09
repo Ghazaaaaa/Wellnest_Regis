@@ -21,6 +21,116 @@ class QrScannerService
             $activity = Activity::find($activityId);
             $activityName = $activity ? $activity->name : 'Unknown Activity';
 
+            $visitorVisitorQr = VisitorVisitorQr::with(['visitorQr', 'visitor', 'visitorOrderDetail.visitorProduct'])
+                ->whereHas('visitorQr', function($query) use ($qrData) {
+                    $query->where('unique_code', $qrData);
+                })
+                ->first();
+
+            if (!$visitorVisitorQr) {
+                return [
+                    'success' => false,
+                    'message' => 'The QR Code is not registered.'
+                ];
+            }
+
+            $product = $visitorVisitorQr->visitorOrderDetail->visitorProduct;
+            if (!$product) {
+                return ['success' => false, 'message' => 'Product data not found.'];
+            }
+
+            // Check if current date is before valid_date
+            if ($product->valid_date && now()->lt($product->valid_date)) {
+                return [
+                    'success' => false,
+                    'message' => 'QR Code is not yet valid. Becomes valid starting: ('. $product->name . ') ' . date('d/m/Y', strtotime($product->valid_date))
+                ];
+            }
+
+            // Tentukan ID Kegiatan Konser
+            $concertActivityId = 99; 
+
+            // Ambil data record aktivitas (baik konser maupun biasa)
+            $activityRecord = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                ->where('activities_id', $activityId)
+                ->first();
+
+            if (!$activityRecord) {
+                return [
+                    'success' => false, 
+                    'message' => 'Pengunjung tidak terdaftar untuk kegiatan ini.',
+                    'data' => [
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'product_name' => $activityName ?? 'Unknown',
+                        'checkin_time' => '-'
+                    ]
+                ];
+            }
+
+            // --- PROTEKSI SCAN GANDA (Berlaku untuk Konser & Booth Biasa) ---
+            if ($activityRecord->checkin_at) {
+                $waktuScan = ($activityRecord->checkin_at instanceof \Carbon\Carbon) 
+                    ? $activityRecord->checkin_at 
+                    : \Carbon\Carbon::parse($activityRecord->checkin_at);
+
+                return [
+                    'success' => false,
+                    'message' => 'Peringatan: Pengunjung sudah pernah scan di ' . $activityName . ' sebelumnya.',
+                    'data' => [
+                        'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                        'product_name' => $activityName ?? 'Unknown',
+                        'checkin_time' => $waktuScan->format('d/m/Y H:i:s') 
+                    ]
+                ];
+            }
+
+            // --- PROSES CHECK-IN ---
+            // Update waktu scan di tabel aktivitas
+            $activityRecord->update(['checkin_at' => now()]);
+
+            // Jika yang di-scan adalah Konser, update juga checkin_at di tabel utama
+            if ($activityId == $concertActivityId) {
+                $visitorVisitorQr->update(['checkin_at' => now()]);
+                $message = 'Selamat menikmati konser! Akses diberikan.';
+            } else {
+                // Logika pengecekan sisa booth untuk update status 'Clear' (tetap ada sebagai pelengkap data)
+                $remaining = VisitorActivity::where('visitor_qr_id', $visitorVisitorQr->id)
+                    ->where('activities_id', '!=', $concertActivityId)
+                    ->whereNull('checkin_at')
+                    ->count();
+
+                if ($remaining === 0) {
+                    $visitorVisitorQr->update(['status' => 'Clear']);
+                    $message = 'Presensi berhasil. Semua booth telah dikunjungi.';
+                } else {
+                    $message = 'Presensi berhasil di booth ' . $activityName . '. Sisa booth: ' . $remaining;
+                }
+            }
+
+            return [
+                'success' => true,
+                'message' => $message,
+                'data' => [
+                    'visitor_name' => $visitorVisitorQr->visitor->name ?? 'Unknown',
+                    'product_name' => $activityName ?? 'Unknown',
+                    'checkin_time' => now()->format('Y-m-d H:i:s')
+                ]
+            ];
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ];
+        }
+    }
+    
+    public function processQrScanOld($qrData, $activityId = null)
+    {
+        try {
+            $activity = Activity::find($activityId);
+            $activityName = $activity ? $activity->name : 'Unknown Activity';
+
             // Find visitor QR with related data
             $visitorVisitorQr = VisitorVisitorQr::with(['visitorQr', 'visitor', 'visitorOrderDetail.visitorProduct'])
                 ->whereHas('visitorQr', function($query) use ($qrData) {
