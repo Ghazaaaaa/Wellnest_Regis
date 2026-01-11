@@ -41,10 +41,13 @@ class Registration extends Component
     public $captcha;
     public $submitTicketError = null;
 
+    // Loading state properties
+    public $isProcessing = false;
+    public $processingMessage = 'Processing your registration...';
 
     // Variable for step 2 (Ticket selection)
     public $totalPrice = 0;
-    // End of Variable for step 2 (Ticket selection)
+
     public $paymentMethods = ['Bank Transfer', 'Credit Card', 'E-Wallet'];
 
     public array $formData = [
@@ -63,6 +66,7 @@ class Registration extends Component
     // Variable for generating magic link & sending email
     protected $visitorMailerService;
     public $loginLink;
+
     public function __construct()
     {
         parent::__construct();
@@ -80,8 +84,6 @@ class Registration extends Component
             ->id;
         $this->selectedCountryInPhoneCode = $defaultPhoneCode ?? null;
         $this->selectCountryInPhoneCode();
-
-
     }
 
     public function generateCaptcha()
@@ -94,13 +96,11 @@ class Registration extends Component
         if (empty($this->countries)) {
             $this->countries = Country::select('id', 'name', 'phone_code')->orderBy('name')->get();
         }
-
     }
 
     public function loadTickets()
     {
         $tickets = VisitorProduct::where('valid_date', '>=', today())->get();
-
         $this->tickets = $tickets;
     }
 
@@ -116,7 +116,6 @@ class Registration extends Component
     {
         $this->resetErrorBag();
         $this->resetValidation();
-
         $this->step++;
 
         if ($this->step == 2) {
@@ -135,18 +134,8 @@ class Registration extends Component
                 $this->visitorTicketIds = $visitorTicketIds;
             }
 
-            // REMOVE OR COMMENT OUT this section since we're handling auto-selection differently
-            // if (count($this->tickets) == 1) {
-            //     $ticket = $this->tickets->first();
-            //     if ($this->visitor == null) {
-            //         array_push($this->formData['ticket_ids'], $ticket->id);
-            //         $this->submitFormTicket();
-            //     }
-            //     $this->step = 3;
-            // }
             $this->submitTicketError = null;
         }
-
     }
 
     public function previousStep(int $toStep = null)
@@ -163,7 +152,6 @@ class Registration extends Component
             $this->formData['entered_captcha'] = '';
             $this->formData['ticket_ids'] = [];
             $this->formData['email_retype'] = '';
-            // $this->formData['institution'] = '';
             $this->visitorTicketIds = [];
             $this->orders = null;
             $this->visitor = null;
@@ -174,7 +162,6 @@ class Registration extends Component
             $this->formData['entered_captcha'] = '';
             $this->formData['ticket_ids'] = [];
             $this->formData['email_retype'] = '';
-            // $this->formData['institution'] = '';
             $this->visitorTicketIds = [];
             $this->totalPrice = 0;
 
@@ -221,14 +208,12 @@ class Registration extends Component
             $rules = [
                 'formData.name' => 'required|string|min:3|max:200',
                 'formData.email' => 'required|email|max:100',
-
                 'formData.country_code' => 'required',
                 'formData.phone_number' => [
                     'required',
                     'numeric',
                     'digits_between:7,13',
                 ],
-                // 'formData.institution' => 'required',
                 'formData.entered_captcha' => 'required',
             ];
         } elseif ($this->step == 2) {
@@ -247,6 +232,10 @@ class Registration extends Component
     public function submitFormRegister()
     {
         try {
+            // Start loading
+            $this->isProcessing = true;
+            $this->processingMessage = 'Validating your information...';
+
             $rules = [
                 'formData.email' => 'required|email',
                 'formData.email_retype' => 'required|email|same:formData.email',
@@ -261,91 +250,119 @@ class Registration extends Component
                 $this->formData['email_retype'] = '';
             };
 
-            // 1. Cek apakah visitor sudah ada di database
+            // Check if visitor already exists
             $visitor = Visitor::firstWhere([
                 'email' => $this->formData['email'],
             ]);
 
             $this->validateStep();
 
-            // 2. Validasi Captcha
+            // Validate Captcha
             if ($this->formData['entered_captcha'] !== Session::get('captcha_code')) {
                 $this->addError('captcha', 'Captcha is incorrect. Please try again.');
                 $resetCaptcha();
+                $this->isProcessing = false;
                 return;
             }
 
-            // 3. PROTEKSI: Jika visitor sudah terdaftar, langsung lempar ke Step 3
+            // If visitor already registered
             if ($visitor != null) {
                 $this->visitor = $visitor;
+                $this->processingMessage = 'Loading your registration data...';
 
-                // Muat data order milik visitor tersebut agar bisa ditampilkan di Blade
+                // Load visitor's orders
                 $this->orders = VisitorOrder::with([
                     'visitorOrderDetails.visitorProduct',
                     'visitorOrderDetails.visitorVisitorQr.visitorQr'
                 ])
-                ->where('visitor_id', $visitor->id)
-                ->get();
-
+                    ->where('visitor_id', $visitor->id)
+                    ->get();
 
                 if ($this->orders->count() > 0) {
                     $firstOrder = $this->orders->first();
-                    $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $firstOrder->id);
 
-                    // Get QR code
+                    // Generate login link - single token format
+                    try {
+                        $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $firstOrder->id);
+
+                        Log::info('Login link generated for existing visitor:');
+                        Log::info('Visitor ID: ' . $visitor->id);
+                        Log::info('Order ID: ' . $firstOrder->id);
+                        Log::info('Generated Link: ' . $this->loginLink);
+
+                        // Verify link format
+                        if (strpos($this->loginLink, '/visitor/auto-login/') === false) {
+                            Log::warning('Login link format mismatch! Expected: /visitor/auto-login/{token}');
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('Failed to generate login link for existing visitor: ' . $e->getMessage());
+                        $this->addError('general_error', 'Unable to generate login link. Please contact support.');
+                        $this->isProcessing = false;
+                        return;
+                    }
+
+                    // Get QR code for display
                     foreach ($this->orders as $order) {
                         foreach ($order->visitorOrderDetails as $detail) {
                             if ($detail->visitorVisitorQr) {
                                 $this->visitorQrCode = $detail->visitorVisitorQr->visitor_qr_id;
+                                $this->qrImageUrl = route('email.qr', ['id' => $detail->visitorVisitorQr->id]);
                                 break 2;
                             }
                         }
                     }
                 }
 
-
                 $resetCaptcha();
 
-                // Jika sudah punya order, langsung ke step terakhir
+                // If visitor has orders, go to step 3
                 if ($this->orders->count() > 0) {
                     $this->step = 3;
+                    $this->isProcessing = false;
                     return;
                 }
-
-                // Jika visitor ada tapi belum punya order (kasus jarang), lanjut ke proses otomatis
             }
 
             $resetCaptcha();
 
-            // 4. Jika visitor baru, jalankan proses registrasi + order otomatis
+            // New visitor - process registration
+            $this->processingMessage = 'Processing your registration...';
             $this->autoSelectAndProcessTicket();
-
         } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->isProcessing = false;
             Session::forget('captcha_code');
             $this->generateCaptcha();
             $this->formData['entered_captcha'] = '';
             throw $e;
+        } catch (Exception $e) {
+            $this->isProcessing = false;
+            Log::error('Registration error in submitFormRegister: ' . $e->getMessage());
+            $this->addError('general_error', 'Registration failed: ' . $e->getMessage());
         }
     }
 
-    //Auto-select and process ticket
+    // Auto-select and process ticket
     public function autoSelectAndProcessTicket()
     {
         try {
+            $this->processingMessage = 'Processing your ticket...';
+
             $ticket = VisitorProduct::where('valid_date', '>=', today())
                 ->orderBy('id', 'asc')
                 ->first();
 
             if (!$ticket) {
-                $this->nextStep(); // Ke step 2 jika tiket tidak ditemukan
+                $this->nextStep();
+                $this->isProcessing = false;
                 return;
             }
 
             $this->formData['ticket_ids'] = [$ticket->id];
             $this->calculateTotalPrice();
 
-            // Jika visitor belum ada (dari step 1), maka buat baru
+            // If visitor doesn't exist yet, create new
             if (!$this->visitor) {
+                $this->processingMessage = 'Creating your account...';
                 $visitor = Visitor::create([
                     'name' => $this->formData['name'],
                     'email' => $this->formData['email'],
@@ -355,21 +372,21 @@ class Registration extends Component
                 $this->visitor = $visitor;
             }
 
+            $this->processingMessage = 'Finalizing your registration...';
             $this->processAutoTicketOrder($this->visitor, $ticket);
-
         } catch (Exception $e) {
+            $this->isProcessing = false;
             Log::error('Auto ticket selection failed: ' . $e->getMessage());
-
-    // Ganti pesan error sementara untuk melihat penyebab aslinya
-    $this->addError('general_error', 'Error: ' . $e->getMessage());
-            // Jika gagal, tetap di step 1 atau beri pesan error yang jelas
+            $this->addError('general_error', 'Error processing ticket: ' . $e->getMessage());
         }
     }
 
-    //Process auto-selected ticket order
+    // Process auto-selected ticket order
     private function processAutoTicketOrder($visitor, $ticket)
     {
         try {
+            $this->processingMessage = 'Creating your order...';
+
             DB::beginTransaction();
 
             // Generate registration number
@@ -410,14 +427,28 @@ class Registration extends Component
                 'visitor_qr_id' => $availableQr->id,
             ]);
 
-            // Generate login link ONCE
-            $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
+            // Generate login link - single token format
+            try {
+                $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
 
-            $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id; // This is the foreign key value
+                Log::info('Login link generated in processAutoTicketOrder:');
+                Log::info('Visitor ID: ' . $visitor->id);
+                Log::info('Order ID: ' . $visitorOrder->id);
+                Log::info('Generated Link: ' . $this->loginLink);
 
-            // ADD THIS: Generate QR URL for the view
+                // Validate link format
+                if (strpos($this->loginLink, '/visitor/auto-login/') === false) {
+                    Log::error('Login link format incorrect! Expected: /visitor/auto-login/{token}');
+                    Log::error('Actual link: ' . $this->loginLink);
+                    throw new Exception('Login link format incorrect');
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to generate login link in processAutoTicketOrder: ' . $e->getMessage());
+                throw new Exception('Failed to generate login link: ' . $e->getMessage());
+            }
+
+            $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id;
             $this->qrImageUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
-
 
             // Create visitor activities
             $activities = Activity::pluck('id');
@@ -429,32 +460,35 @@ class Registration extends Component
                 ]);
             }
 
-            // Update the SendVisitorQrJob dispatch to include QR URL
+            // Send email with QR - pass the login link
             dispatch(new SendVisitorQrJob(
                 $visitorVisitorQr->load(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder']),
-                $this->loginLink,
-                $this->qrImageUrl // Add this parameter
+                $this->loginLink,  // Pass the login link
+                $this->qrImageUrl
             ));
 
             DB::commit();
 
+            // Load the orders for display
             $this->orders = VisitorOrder::with([
                 'visitorOrderDetails.visitorProduct',
                 'visitorOrderDetails.visitorVisitorQr.visitorQr'
             ])
-            ->where('visitor_id', $visitor->id)
-            ->get();
+                ->where('visitor_id', $visitor->id)
+                ->get();
 
-            // Pastikan variabel visitor juga terisi
             $this->visitor = $visitor;
 
-            // Skip to success step (step 3)
+            // Go to success step
             $this->step = 3;
+            $this->isProcessing = false;
 
+            Log::info('Registration completed successfully for visitor ' . $visitor->id);
         } catch (Exception $e) {
             DB::rollBack();
+            $this->isProcessing = false;
             Log::error('Auto ticket processing failed: ' . $e->getMessage());
-            throw $e;
+            $this->addError('general_error', 'Registration failed. Please try again.');
         }
     }
 
@@ -471,112 +505,130 @@ class Registration extends Component
         $this->calculateTotalPrice();
     }
 
-public function submitFormTicket()
-{
-    $this->validateStep();
-    $visitor = $this->visitor;
+    public function submitFormTicket()
+    {
+        $this->isProcessing = true;
+        $this->processingMessage = 'Processing your ticket order...';
 
-    $loginVisitor = null;
-    try {
-        $productIds = [];
-        $productNames = [];
-        DB::beginTransaction();
-        if ($visitor == null) {
-            $visitor = Visitor::create([
-                'name' => $this->formData['name'],
-                'email' => $this->formData['email'],
-                'country_code' => $this->formData['country_code'],
-                'phone' => $this->formData['phone_number'],
-            ]);
-            $this->visitor = $visitor;
-        }
+        $this->validateStep();
+        $visitor = $this->visitor;
 
-        do {
-            $regNo = random_int(10000000, 99999999);
-        } while (VisitorOrder::where('registration_number', $regNo)->exists());
+        try {
+            $productIds = [];
+            $productNames = [];
+            DB::beginTransaction();
 
-        $visitorOrder = VisitorOrder::create([
-            'visitor_id' => $visitor->id,
-            'registration_number' => $regNo,
-            'visitor_order_status_id' => VisitorOrderStatus::VISITOR_ORDER_STATUS['unpaid'],
-            'total_price' => $this->totalPrice,
-        ]);
-
-        // Generate login link ONCE
-        $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
-
-        foreach ($this->formData['ticket_ids'] as $ticketId) {
-            $visitorOrderDetail = VisitorOrderDetail::create([
-                'visitor_order_id' => $visitorOrder->id,
-                'visitor_product_id' => $ticketId,
-            ]);
-            array_push($productIds, $visitorOrderDetail->visitor_product_id);
-            array_push($productNames, array_search($visitorOrderDetail->visitor_product_id, \App\Models\VisitorProduct::VISITOR_PRODUCT));
-        }
-
-        $ticketCount = count($visitorOrder->visitorOrderDetails);
-
-        $availableQrs = \App\Models\VisitorQr::whereNotIn('id', function ($query) {
-            $query->select('visitor_qr_id')->from('visitor_visitor_qrs');
-        })
-            ->orderBy('index', 'asc')
-            ->lockForUpdate()
-            ->limit($ticketCount)
-            ->get();
-
-        $activities = Activity::pluck('id');
-        $firstVisitorQrId = null; // To store the first QR ID for the view
-
-        foreach ($visitorOrder->visitorOrderDetails as $index => $detail) {
-            $visitorVisitorQr = VisitorVisitorQr::with(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])->create([
-                'visitor_id' => $visitorOrder->visitor->id,
-                'visitor_order_id' => $visitorOrder->id,
-                'visitor_order_detail_id' => $detail->id,
-                'visitor_qr_id' => $availableQrs[$index]->id,
-            ]);
-
-            // Store the first QR code for display
-            if ($index === 0) {
-                $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id;
-                $firstVisitorQrId = $visitorVisitorQr->id;
-                // ADD THIS: Generate QR URL for the view
-                $this->qrImageUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
-            }
-
-            // Send email to user with QR URL
-            dispatch(new SendVisitorQrJob(
-                $visitorVisitorQr,
-                $this->loginLink,
-                $this->qrImageUrl // Add this parameter
-            ));
-
-            foreach ($activities as $activityId) {
-                VisitorActivity::create([
-                    'visitor_id' => $visitor->id,
-                    'activities_id' => $activityId,
-                    'visitor_qr_id' => $visitorVisitorQr->id,
+            if ($visitor == null) {
+                $this->processingMessage = 'Creating your account...';
+                $visitor = Visitor::create([
+                    'name' => $this->formData['name'],
+                    'email' => $this->formData['email'],
+                    'country_code' => $this->formData['country_code'],
+                    'phone' => $this->formData['phone_number'],
                 ]);
+                $this->visitor = $visitor;
             }
+
+            do {
+                $regNo = random_int(10000000, 99999999);
+            } while (VisitorOrder::where('registration_number', $regNo)->exists());
+
+            $visitorOrder = VisitorOrder::create([
+                'visitor_id' => $visitor->id,
+                'registration_number' => $regNo,
+                'visitor_order_status_id' => VisitorOrderStatus::VISITOR_ORDER_STATUS['unpaid'],
+                'total_price' => $this->totalPrice,
+            ]);
+
+            // Generate login link - single token format
+            try {
+                $this->loginLink = $this->visitorMailerService->generateLoginLink($visitor->id, $visitorOrder->id);
+
+                Log::info('Login link generated in submitFormTicket:');
+                Log::info('Visitor ID: ' . $visitor->id);
+                Log::info('Order ID: ' . $visitorOrder->id);
+                Log::info('Generated Link: ' . $this->loginLink);
+
+                // Validate link format
+                if (strpos($this->loginLink, '/visitor/auto-login/') === false) {
+                    Log::error('Login link format incorrect in submitFormTicket!');
+                    Log::error('Actual link: ' . $this->loginLink);
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to generate login link in submitFormTicket: ' . $e->getMessage());
+                throw new Exception('Failed to generate login link');
+            }
+
+            foreach ($this->formData['ticket_ids'] as $ticketId) {
+                $visitorOrderDetail = VisitorOrderDetail::create([
+                    'visitor_order_id' => $visitorOrder->id,
+                    'visitor_product_id' => $ticketId,
+                ]);
+                array_push($productIds, $visitorOrderDetail->visitor_product_id);
+                array_push($productNames, array_search($visitorOrderDetail->visitor_product_id, \App\Models\VisitorProduct::VISITOR_PRODUCT));
+            }
+
+            $ticketCount = count($visitorOrder->visitorOrderDetails);
+
+            $availableQrs = \App\Models\VisitorQr::whereNotIn('id', function ($query) {
+                $query->select('visitor_qr_id')->from('visitor_visitor_qrs');
+            })
+                ->orderBy('index', 'asc')
+                ->lockForUpdate()
+                ->limit($ticketCount)
+                ->get();
+
+            $activities = Activity::pluck('id');
+            $firstVisitorQrId = null;
+
+            foreach ($visitorOrder->visitorOrderDetails as $index => $detail) {
+                $visitorVisitorQr = VisitorVisitorQr::with(['visitor', 'visitorOrderDetail.visitorProduct', 'visitorQr', 'visitorOrder'])->create([
+                    'visitor_id' => $visitorOrder->visitor->id,
+                    'visitor_order_id' => $visitorOrder->id,
+                    'visitor_order_detail_id' => $detail->id,
+                    'visitor_qr_id' => $availableQrs[$index]->id,
+                ]);
+
+                if ($index === 0) {
+                    $this->visitorQrCode = $visitorVisitorQr->visitor_qr_id;
+                    $firstVisitorQrId = $visitorVisitorQr->id;
+                    $this->qrImageUrl = route('email.qr', ['id' => $visitorVisitorQr->id]);
+                }
+
+                // Send email with login link
+                dispatch(new SendVisitorQrJob(
+                    $visitorVisitorQr,
+                    $this->loginLink,  // Pass the login link
+                    $this->qrImageUrl
+                ));
+
+                foreach ($activities as $activityId) {
+                    VisitorActivity::create([
+                        'visitor_id' => $visitor->id,
+                        'activities_id' => $activityId,
+                        'visitor_qr_id' => $visitorVisitorQr->id,
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            $this->visitor = $visitor;
+            $this->nextStep();
+            $this->isProcessing = false;
+        } catch (Exception $e) {
+            $this->isProcessing = false;
+            $this->addError('checkout_error', 'Checkout Failed. Please try again later.');
+            Log::error('Ticket submission error: ' . $e->getMessage());
+            $this->submitTicketError = $e->getMessage();
+
+            if (count($this->tickets) == 1) {
+                $this->step = 1;
+            }
+
+            DB::rollBack();
         }
-
-        DB::commit();
-
-        $this->visitor = $visitor;
-        $this->nextStep();
-    } catch (Exception $e) {
-        $this->addError('checkout_error', 'Checkout Failed. Please try again later.');
-        Log::error($e);
-        $this->submitTicketError = $e->getMessage();
-
-        if(count($this->tickets) == 1) {
-            $this->step = 1;
-        }
-
-        DB::rollBack();
     }
-}
-
-    // End of Function for step 2 (Ticket selection)
 
     // Function for step 3 (Payment)
     public function createNewOrder()
@@ -594,33 +646,32 @@ public function submitFormTicket()
     }
 
     // Add this method to your Registration Livewire component class
-public function showQrImage($id)
-{
-    try {
-        // Find the visitor QR record
-        $visitorVisitorQr = VisitorVisitorQr::with('visitorQr')->findOrFail($id);
+    public function showQrImage($id)
+    {
+        try {
+            // Find the visitor QR record
+            $visitorVisitorQr = VisitorVisitorQr::with('visitorQr')->findOrFail($id);
 
-        // Get the QR code filename
-        $filename = $visitorVisitorQr->visitorQr->index . '.png';
-        $path = storage_path('app/private/event/qrcodes/' . $filename);
+            // Get the QR code filename
+            $filename = $visitorVisitorQr->visitorQr->index . '.png';
+            $path = storage_path('app/private/event/qrcodes/' . $filename);
 
-        // Check if file exists
-        if (!file_exists($path)) {
+            // Check if file exists
+            if (!file_exists($path)) {
+                abort(404, 'QR code not found');
+            }
+
+            // Return the image with proper headers
+            return response()->file($path, [
+                'Content-Type' => 'image/png',
+                'Cache-Control' => 'public, max-age=31536000',
+                'Content-Disposition' => 'inline; filename="qr-code.png"',
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('QR code access error: ' . $e->getMessage());
             abort(404, 'QR code not found');
         }
-
-        // Return the image with proper headers
-        return response()->file($path, [
-            'Content-Type' => 'image/png',
-            'Cache-Control' => 'public, max-age=31536000',
-            'Content-Disposition' => 'inline; filename="qr-code.png"',
-        ]);
-
-    } catch (\Exception $e) {
-        \Log::error('QR code access error: ' . $e->getMessage());
-        abort(404, 'QR code not found');
     }
-}
 
     public function messages()
     {
@@ -657,5 +708,4 @@ public function showQrImage($id)
             'formData.email_registered.email' => 'Please enter a valid email address.',
         ];
     }
-
 }

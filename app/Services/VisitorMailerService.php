@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class VisitorMailerService
 {
@@ -36,7 +37,7 @@ class VisitorMailerService
         Mail::send('emails.visitor.qr', [
             'visitorVisitorQr' => $visitorVisitorQr,
             'loginLink' => $loginLink,
-            'qrUrl' => $qrUrl, // Add QR URL to email data
+            'qrUrl' => $qrUrl,
             'visitor' => $visitorVisitorQr->visitor,
             'order' => $visitorVisitorQr->visitorOrder,
             'product' => $visitorVisitorQr->visitorOrderDetail->visitorProduct ?? null,
@@ -59,9 +60,8 @@ class VisitorMailerService
      */
     private function generateLoginToken(int $visitorId, int $orderId): string
     {
-        // Create a unique token using visitor ID, order ID, timestamp, and random bytes
-        $data = $visitorId . '|' . $orderId . '|' . now()->timestamp . '|' . bin2hex(random_bytes(16));
-        return Hash::make($data);
+        // Create a simple unique token
+        return Str::random(60);
     }
 
     /**
@@ -70,20 +70,31 @@ class VisitorMailerService
     private function storeToken(string $token, int $visitorId, int $orderId): void
     {
         // Store token data in cache for 30 days
+        $tokenData = [
+            'visitor_id' => $visitorId,
+            'order_id' => $orderId,
+            'created_at' => now()->timestamp,
+            'expires_at' => now()->addDays(30)->timestamp,
+            'token' => $token
+        ];
+
         Cache::put(
             'visitor_login_token_' . $token,
-            [
-                'visitor_id' => $visitorId,
-                'order_id' => $orderId,
-                'created_at' => now()->timestamp,
-                'token' => $token
-            ],
-            now()->addDays(30) // Token valid for 30 days
+            $tokenData,
+            now()->addDays(30)
+        );
+
+        // Also store reverse lookup for cleanup
+        Cache::put(
+            'visitor_token_for_' . $visitorId . '_' . $orderId,
+            $token,
+            now()->addDays(30)
         );
     }
 
     /**
-     * Generate signed login link with token for email
+     * Generate login link with token for email
+     * Returns: /visitor/auto-login/{token}
      */
     public function generateLoginLink(int $visitorId, int $orderId): string
     {
@@ -91,7 +102,9 @@ class VisitorMailerService
 
         // Check if link already exists in cache
         if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+            $link = Cache::get($cacheKey);
+            \Log::info("Returning cached login link for visitor {$visitorId}, order {$orderId}: {$link}");
+            return $link;
         }
 
         // Generate a unique token
@@ -100,12 +113,19 @@ class VisitorMailerService
         // Store the token in cache
         $this->storeToken($token, $visitorId, $orderId);
 
-        // Generate signed URL with token
-        $link = URL::temporarySignedRoute(
-            'visitor.auto-login',
-            Carbon::now()->addDays(30),
-            ['token' => $token]
-        );
+        // Generate URL WITHOUT signed route - just simple token URL
+        $link = url('/visitor/auto-login/' . $token);
+
+        // Alternatively, use route() helper if your route is named correctly
+        // $link = route('visitor.auto-login', ['token' => $token]);
+
+        \Log::info("Generated new login link:", [
+            'visitor_id' => $visitorId,
+            'order_id' => $orderId,
+            'token' => $token,
+            'link' => $link,
+            'route_pattern' => '/visitor/auto-login/{token}'
+        ]);
 
         // Store the link in cache for reuse
         Cache::put($cacheKey, $link, now()->addDays(30));
@@ -130,11 +150,22 @@ class VisitorMailerService
         $tokenData = Cache::get($cacheKey);
 
         if (!$tokenData) {
-            return null; // Token expired or doesn't exist
+            \Log::warning("Token not found in cache: {$token}");
+            return null;
         }
 
-        // Optional: Remove token after validation for one-time use
-        // Cache::forget($cacheKey);
+        // Check if token is expired
+        if (isset($tokenData['expires_at']) && $tokenData['expires_at'] < now()->timestamp) {
+            \Log::warning("Token expired: {$token}");
+            Cache::forget($cacheKey);
+            return null;
+        }
+
+        \Log::info("Token validated successfully:", [
+            'token' => $token,
+            'visitor_id' => $tokenData['visitor_id'] ?? 'N/A',
+            'order_id' => $tokenData['order_id'] ?? 'N/A'
+        ]);
 
         return $tokenData;
     }
@@ -144,15 +175,15 @@ class VisitorMailerService
      */
     public function handleAutoLogin(string $token)
     {
-        // Validate the signed URL first
-        if (!request()->hasValidSignature()) {
-            abort(403, 'This login link has expired or is invalid.');
-        }
+        \Log::info("Auto-login attempt with token: {$token}");
+        \Log::info("Request URL: " . request()->fullUrl());
+        \Log::info("Request method: " . request()->method());
 
         // Validate and get token data
         $tokenData = $this->validateToken($token);
 
         if (!$tokenData) {
+            \Log::error("Token validation failed for token: {$token}");
             abort(403, 'This login link has expired or is invalid.');
         }
 
@@ -160,12 +191,31 @@ class VisitorMailerService
         $orderId = $tokenData['order_id'];
 
         // Verify visitor exists
-        $visitor = Visitor::findOrFail($visitorId);
+        $visitor = Visitor::find($visitorId);
+
+        if (!$visitor) {
+            \Log::error("Visitor not found: {$visitorId}");
+            abort(404, 'Visitor not found.');
+        }
 
         // Verify order exists and belongs to visitor
-        if (!VisitorOrder::where('id', $orderId)->where('visitor_id', $visitorId)->exists()) {
+        $order = VisitorOrder::where('id', $orderId)
+            ->where('visitor_id', $visitorId)
+            ->first();
+
+        if (!$order) {
+            \Log::error("Order not found or doesn't belong to visitor", [
+                'order_id' => $orderId,
+                'visitor_id' => $visitorId
+            ]);
             abort(403, 'Invalid access.');
         }
+
+        \Log::info("Authentication successful:", [
+            'visitor_id' => $visitorId,
+            'visitor_email' => $visitor->email,
+            'order_id' => $orderId
+        ]);
 
         // Set session for authenticated visitor
         session([
@@ -175,8 +225,13 @@ class VisitorMailerService
             'visitor_email' => $visitor->email,
             'visitor_order_id' => $orderId,
             'visitor_login_time' => now(),
-            'visitor_login_token' => $token // Store token in session for additional validation if needed
+            'visitor_login_token' => $token
         ]);
+
+        // Delete the used token for one-time use (optional)
+        Cache::forget('visitor_login_token_' . $token);
+        Cache::forget('visitor_token_for_' . $visitorId . '_' . $orderId);
+        Cache::forget("login_link_{$visitorId}_{$orderId}");
 
         return redirect()->route('visitor-activity-status')
             ->with('success', "Welcome back, {$visitor->name}!");
@@ -187,7 +242,26 @@ class VisitorMailerService
      */
     public function cleanupExpiredTokens(): void
     {
-        // Cache handles expiration automatically, but you can add manual cleanup if needed
-        // Note: This is optional as Cache::put() with expiration handles auto-cleanup
+        // Cache handles expiration automatically
+        // This method is kept for backward compatibility
+    }
+
+    /**
+     * Debug: List all tokens in cache (for debugging only)
+     */
+    public function debugListTokens(): array
+    {
+        $tokens = [];
+
+        // This is a simplified approach - in production, you'd use Redis scan or similar
+        // For debugging purposes only
+        for ($i = 0; $i < 100; $i++) {
+            $key = 'visitor_login_token_' . $i;
+            if (Cache::has($key)) {
+                $tokens[$key] = Cache::get($key);
+            }
+        }
+
+        return $tokens;
     }
 }

@@ -83,8 +83,8 @@ Route::get('visitor-registration', [\App\Http\Controllers\Visitor\RegistrationCo
 Route::get('/email-qr/{id}', [\App\Http\Livewire\Visitor\Registration::class, 'showQrImage'])
     ->name('email.qr');
 
-// Replace the signed route with token-based route
 Route::get('/visitor/auto-login/{token}', function($token) {
+    \Log::info("Route accessed with token: {$token}");
     return app(VisitorMailerService::class)->handleAutoLogin($token);
 })->name('visitor.auto-login');
 

@@ -1,3 +1,29 @@
+{{-- Add this loading modal at the top of your form-box div --}}
+@if($isProcessing)
+<div class="loading-overlay" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    flex-direction: column;
+">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <div class="mt-3 text-center" style="max-width: 300px;">
+        <h5 class="text-primary">Processing Registration</h5>
+        <p class="text-muted">{{ $processingMessage }}</p>
+        <small class="text-muted">Please wait a moment...</small>
+    </div>
+</div>
+@endif
+
 <div class="form-box mt-48" style={{$step == 1 ? '' : 'background-color:whitesmoke'}}>
     @if ($step == 1)
         <div id="stepFormPersonalData">
@@ -5,12 +31,13 @@
                 <img src="{{ asset('images/wellnest-logo-1.png') }}" alt="" width="50%">
                 <h2 class="registration-badge">Activity Registration</h2>
             </div>
-            <form id="addNewRegistration" wire:submit.prevent="submitFormRegister">
+            <form id="addNewRegistration" wire:submit.prevent="submitFormRegister" wire:loading.attr="disabled">
                 @csrf
                 <div class="mb-3">
                     <label for="namaLengkap" class="form-label"><b>Name</b></label>
                     <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
-                        value="{{ old('name') }}" wire:model.defer="formData.name" required>
+                        value="{{ old('name') }}" wire:model.defer="formData.name" required
+                        wire:loading.attr="disabled">
                     @error('formData.name')
                         <div class="alert alert-danger d-flex align-items-center" role="alert">
                             <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
@@ -26,7 +53,7 @@
                     <label for="email" class="form-label"><b>Email</b></label>
                     <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                         value="{{ old('email') }}" required placeholder="Example : example@gmail.com"
-                        wire:model.defer="formData.email">
+                        wire:model.defer="formData.email" wire:loading.attr="disabled">
                     @error('formData.email')
                         <div class="alert alert-danger d-flex align-items-center mt-3" role="alert">
                             <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
@@ -42,7 +69,7 @@
                     <label for="email_retype" class="form-label"><b>Re-Enter Email</b></label>
                     <input type="email_retype" class="form-control @error('emailRetype') is-invalid @enderror" id="email_retype" name="email_retype"
                         value="{{old('email_retype')}}" required placeholder="Re-enter your email"
-                        wire:model.defer="formData.email_retype">
+                        wire:model.defer="formData.email_retype" wire:loading.attr="disabled">
                     @error('formData.email_retype')
                         <div class="alert alert-danger d-flex align-items-center mt-3" role="alert">
                             <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
@@ -60,7 +87,7 @@
                             <label for="country_code" class="form-label"><b>Country Code</b></label>
                             <select class="form-control" name="country_phone_code_id" id="country_phone_code_id"
                                 wire:key="country_select" wire:focus="loadCountries" wire:model="selectedCountryInPhoneCode"
-                                wire:change="selectCountryInPhoneCode">
+                                wire:change="selectCountryInPhoneCode" wire:loading.attr="disabled">
                                 <option value="">Select Country</option>
                                 @foreach($countries as $country)
                                     <option value="{{ $country->id }}">+{{ $country->phone_code }} - {{ $country->name }}
@@ -76,7 +103,7 @@
                                 oninput="this.setCustomValidity(''); if(this.value.length > 13) this.value = this.value.slice(0,13);"
                                 pattern="\d{10,13}" title="Pastikan nomor WhatsApp diisi dengan benar"
                                 onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                                wire:model.defer="formData.phone_number">
+                                wire:model.defer="formData.phone_number" wire:loading.attr="disabled">
                         </div>
                     </div>
                     @error('formData.phone_number')
@@ -101,27 +128,12 @@
                     @enderror
                 </div>
 
-                <!-- <div class="mb-3">
-                    <label for="institution" class="form-label"><b>Institution</b></label>
-                    <input type="text" class="form-control @error('institution') is-invalid @enderror" id="institution" name="institution"
-                        value="{{ old('institution') }}" wire:model.defer="formData.institution" required placeholder="Name of Offlice/University/School">
-                    @error('formData.institution')
-                        <div class="alert alert-danger d-flex align-items-center" role="alert">
-                            <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
-                                <use xlink:href="#exclamation-triangle-fill" />
-                            </svg>
-                            <div>
-                                {{ $message }}
-                            </div>
-                        </div>
-                    @enderror
-                </div> -->
-
                 <div class="mb-3">
                     <div style="padding: 10px; text-align: center;">
                         <img class="my-1" src={{route('captcha.get-captcha', ['captchaPath' => $captcha])}} alt="captcha">
                         <input type="text" name="captcha" class="form-control @error('captcha') is-invalid @enderror mt-3"
-                            placeholder="Enter Captcha" required wire:model.defer="formData.entered_captcha">
+                            placeholder="Enter Captcha" required wire:model.defer="formData.entered_captcha"
+                            wire:loading.attr="disabled">
                         @error('formData.captcha')
                             <div class="alert alert-danger d-flex align-items-center mt-3" role="alert">
                                 <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
@@ -143,7 +155,6 @@
                             </div>
                         @enderror
                     </div>
-
                 </div>
                 @error('general_error')
                     <div class="alert alert-danger d-flex align-items-center mt-3" role="alert">
@@ -166,11 +177,19 @@
                     </div>
                 @endif
                 <div class="text-center">
-                    <button type="submit" class="btn btn-kirim " data-scroll-top>NEXT</button>
+                    <button type="submit" class="btn btn-kirim" data-scroll-top
+                            wire:loading.attr="disabled"
+                            wire:target="submitFormRegister"
+                            id="submit-button">
+                        <span class="button-text">NEXT</span>
+                        <span class="button-spinner" style="display: none;">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            Processing...
+                        </span>
+                    </button>
                 </div>
             </form>
         </div>
-
     @endif
     @if ($step == 2)
         <div id="stepFormTicket">
@@ -507,5 +526,49 @@
         </div>
 
     @endif
+    <style>
+        .loading-overlay {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+input:disabled, select:disabled {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+    </style>
     <script src={{asset('js/visitor/index.js')}}></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const button = document.getElementById('submit-button');
+    if (button) {
+        const text = button.querySelector('.button-text');
+        const spinner = button.querySelector('.button-spinner');
+
+        button.addEventListener('click', function() {
+            if (text && spinner) {
+                text.style.display = 'none';
+                spinner.style.display = 'inline';
+            }
+        });
+
+        // Reset if page reloads or form validation fails
+        window.addEventListener('livewire:load', function() {
+            if (text && spinner) {
+                text.style.display = 'inline';
+                spinner.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
 </div>
