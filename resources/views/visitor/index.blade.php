@@ -1,6 +1,6 @@
 @extends('layouts.registration-layout')
 @section('title')
-    Visitor Registration - CNN Indonesia Event
+    Visitor Registration - Wellnest Festival 2026
 @endsection
 
 
