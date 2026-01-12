@@ -1,5 +1,5 @@
 {{-- Add this loading modal at the top of your form-box div --}}
-@if($isProcessing)
+{{-- @if($isProcessing)
 <div class="loading-overlay" style="
     position: fixed;
     top: 0;
@@ -22,7 +22,7 @@
         <small class="text-muted">Please wait a moment...</small>
     </div>
 </div>
-@endif
+@endif --}}
 
 <div class="form-box mt-48" style={{$step == 1 ? '' : 'background-color:whitesmoke'}}>
     @if ($step == 1)
@@ -177,13 +177,24 @@
                     </div>
                 @endif
                 <div class="text-center">
-                    <button type="submit" class="btn btn-kirim" data-scroll-top
-                            wire:loading.attr="disabled"
+                    <button
+                        type="submit"
+                        class="btn btn-kirim"
+                        wire:loading.attr="disabled"
+                        wire:loading.attr="aria-disabled"
+                        wire:target="submitFormRegister"
+                    >
+                        {{-- Normal state --}}
+                        <span wire:loading.remove wire:target="submitFormRegister">
+                            NEXT
+                        </span>
+                        {{-- Loading state (hidden by default to prevent flash) --}}
+                        <span
+                            wire:loading
                             wire:target="submitFormRegister"
-                            id="submit-button">
-                        <span class="button-text">NEXT</span>
-                        <span class="button-spinner" style="display: none;">
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            style="display: none;"
+                        >
+                            <span class="spinner-border spinner-border-sm" role="status"></span>
                             Processing...
                         </span>
                     </button>
@@ -542,47 +553,47 @@
     @endif
     <style>
         .loading-overlay {
-    animation: fadeIn 0.3s ease-in-out;
-}
+            animation: fadeIn 0.3s ease-in-out;
+        }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
 
-.btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
-input:disabled, select:disabled {
-    background-color: #f8f9fa;
-    cursor: not-allowed;
-}
+        input:disabled, select:disabled {
+            background-color: #f8f9fa;
+            cursor: not-allowed;
+        }
     </style>
     <script src={{asset('js/visitor/index.js')}}></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const button = document.getElementById('submit-button');
-    if (button) {
-        const text = button.querySelector('.button-text');
-        const spinner = button.querySelector('.button-spinner');
+    {{-- <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const button = document.getElementById('submit-button');
+        if (button) {
+            const text = button.querySelector('.button-text');
+            const spinner = button.querySelector('.button-spinner');
 
-        button.addEventListener('click', function() {
-            if (text && spinner) {
-                text.style.display = 'none';
-                spinner.style.display = 'inline';
-            }
-        });
+            button.addEventListener('click', function() {
+                if (text && spinner) {
+                    text.style.display = 'none';
+                    spinner.style.display = 'inline';
+                }
+            });
 
-        // Reset if page reloads or form validation fails
-        window.addEventListener('livewire:load', function() {
-            if (text && spinner) {
-                text.style.display = 'inline';
-                spinner.style.display = 'none';
-            }
-        });
-    }
-});
-</script>
+            // Reset if page reloads or form validation fails
+            window.addEventListener('livewire:load', function() {
+                if (text && spinner) {
+                    text.style.display = 'inline';
+                    spinner.style.display = 'none';
+                }
+            });
+        }
+    });
+    </script> --}}
 </div>
