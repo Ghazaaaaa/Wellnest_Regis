@@ -229,9 +229,9 @@ class VisitorMailerService
         ]);
 
         // Delete the used token for one-time use (optional)
-        Cache::forget('visitor_login_token_' . $token);
-        Cache::forget('visitor_token_for_' . $visitorId . '_' . $orderId);
-        Cache::forget("login_link_{$visitorId}_{$orderId}");
+        // Cache::forget('visitor_login_token_' . $token);
+        // Cache::forget('visitor_token_for_' . $visitorId . '_' . $orderId);
+        // Cache::forget("login_link_{$visitorId}_{$orderId}");
 
         return redirect()->route('visitor-activity-status')
             ->with('success', "Welcome back, {$visitor->name}!");

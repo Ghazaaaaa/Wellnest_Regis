@@ -392,11 +392,11 @@
                     <div class="status-card mb-4">
 
                         {{-- Header --}}
-                        <h4 class="fw-bold mb-1">Status Registrasi</h4>
+                        <h4 class="fw-bold mb-1" style="color: #0f9d7f;">Registration Successful</h4>
                         <p class="text-muted mb-2">Wellnest Festival 2026</p>
 
                         {{-- STATUS --}}
-                        @php
+                        {{-- @php
                         $qrStatus = $orderDetail->visitorVisitorQr->status ?? null;
                         @endphp
 
@@ -414,7 +414,7 @@
                         <span class="status-badge danger">
                             <i class="bi bi-x-circle-fill"></i> UNKNOWN
                         </span>
-                        @endif
+                        @endif --}}
 
                         <div class="qr-box my-4">
                             <img
@@ -424,21 +424,35 @@
                         </div>
 
                         <div class="info-row">
-                            <span>Nama</span>
+                            <span class="text-start me-5">Nama</span>
                             <strong>{{ $visitor->name }}</strong>
                         </div>
 
                         <div class="info-row">
-                            <span>Email</span>
-                            <strong>{{ $visitor->email }}</strong>
+                            <span class="text-start me-5">Email</span>
+                            <strong class="text-truncate">{{ $visitor->email }}</strong>
                         </div>
 
                         <div class="info-row">
-                            <span>Tiket</span>
-                            <strong>{{ $orderDetail->visitorProduct->name }}</strong>
+                            <span class="text-start me-5">Registration <br>Number</span>
+                            <strong>{{ $order->registration_number }}</strong>
                         </div>
 
-                        <input
+                        <div class="info-row text-center" style="flex-direction: column;">
+                            <p>The QR code can be used to participate in the following activities:</p>
+                            <ol class="mx-auto mb-3 text-start" style="text-wrap: wrap; list-style-type: decimal !important;">
+                                <li>COLOR ANALYSIS BOOTH</li>
+                                <li>WELLNESS MASSAGE</li>
+                                <li>PHOTO BOOTH</li>
+                                <li>FREE MEDICAL CHECK-UP</li>
+                                <li>GOLF SIMULATOR</li>
+                                <li>PULL UP, PUSH UP, AND PLANK CHALLENGE</li>
+                                <li>CONCERT</li>
+                            </ol>
+                        </div>
+
+                        {{-- Auto-login Link --}}
+                        {{-- <input
                             type="text"
                             class="status-link"
                             id="statusLink"
@@ -448,7 +462,7 @@
                         <button id="copyStatusBtn" class="btn-primary-outline w-100 mb-2"
                             onclick="copyStatusLink()">
                             Copy Link Status
-                        </button>
+                        </button> --}}
 
                         <a
                             href="{{ route('visitor.getVisitorQr', [
@@ -458,7 +472,7 @@
                                 ]) }}"
                             class="btn-primary-fill w-100 d-block"
                             download="QR_{{ $orderDetail->visitorProduct->name }}{{ $visitor->name }}{{ $order->registration_number }}.png">
-                            Unduh QR Code
+                            Download QR Code
                         </a>
 
                     </div>
