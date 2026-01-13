@@ -37,10 +37,11 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    /* min-height: 100vh; */
+    min-height: 100vh;
     background-image: url('../../images/wellnest-bg.jpg');
     /* background-position: center 120px; */
     background-repeat: no-repeat;
+    background-size: cover;
     /* background-color: #000000; */
     padding: 20px;
   }
@@ -169,7 +170,7 @@ body {
     .form-container {
       justify-content: center;
       align-items: center;
-      padding: 60px 60px 0;
+      padding: 60px;
     }
 
     .form-box {

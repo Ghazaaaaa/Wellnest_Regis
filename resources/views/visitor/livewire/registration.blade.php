@@ -393,7 +393,7 @@
         </div>
     @endif
     @if ($step == 3)
-        <div id="stepPayment" class="text-center py-5 px-3">
+        <div id="stepPayment" class="text-center py-5 px-3 px-sm-5">
             @if ($orders != null)
             @foreach ($orders as $order)
                 @foreach ($order->visitorOrderDetails->filter(function ($detail) {
@@ -436,7 +436,7 @@
 
                         <div class="info-row">
                             <span class="text-start me-5">Nama</span>
-                            <strong>{{ $visitor->name }}</strong>
+                            <strong class="text-truncate">{{ $visitor->name }}</strong>
                         </div>
 
                         <div class="info-row">
