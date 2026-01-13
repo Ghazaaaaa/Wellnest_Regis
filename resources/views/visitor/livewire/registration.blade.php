@@ -481,7 +481,7 @@
                                     'visitorOrderDetailId' => $orderDetail->id,
                                     'download' => 1
                                 ]) }}"
-                            class="btn-primary-fill w-100 d-block"
+                            class="btn-primary-fill w-100 d-block" onmouseover="this.style.color='white'" onmouseout="this.style.color='white'"
                             download="QR_{{ $orderDetail->visitorProduct->name }}{{ $visitor->name }}{{ $order->registration_number }}.png">
                             Download QR Code
                         </a>
