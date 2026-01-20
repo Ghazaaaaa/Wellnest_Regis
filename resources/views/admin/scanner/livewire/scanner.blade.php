@@ -83,6 +83,8 @@
         const qrCodeSuccessCallback = (decodedText) => {
             const now = new Date().getTime();
 
+            const activityId = localStorage.getItem('selected_activity_id');
+
             if (decodedText === lastScanned && now - lastScannedTime < 3000) return;
 
             lastScanned = decodedText;
@@ -90,7 +92,7 @@
 
             scannerReady = false;
             html5QrCode.stop().then(() => {
-                Livewire.emit('qrScanned', decodedText);
+                Livewire.emit('qrScanned', decodedText, activityId);
             }).catch(err => console.error("Stop error:", err));
         };
 
@@ -263,21 +265,23 @@
         });
 
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Ambil data dari Local Storage
             const activityId = localStorage.getItem('selected_activity_id');
             const activityName = localStorage.getItem('selected_activity_name');
             
-            // 2. Tampilkan Nama Kegiatan ke elemen HTML di atas
+            // Tampilkan nama di UI (untuk admin)
             if (activityName) {
                 document.getElementById('display-activity-name').innerText = activityName;
-            } else {
-                document.getElementById('display-activity-name').innerText = "Kegiatan Belum Dipilih";
             }
 
-            // 3. Kirim ID ke Livewire agar bisa dipakai buat proses Scan
-            if (activityId) {
-                window.livewire.emit('setActivityFromStorage', activityId);
-            }
+            // Kirim ID ke Livewire (untuk proses database)
+            // if (activityId) {
+            //     // Jika Livewire v2:
+            //     console.log("Mengirim ID ke Livewire:", activityId);
+            //     window.livewire.emit('setActivityFromStorage', activityId);
+            //     // Jika Livewire v3 (opsional):
+            //     // Livewire.dispatch('setActivityFromStorage', { id: activityId });
+            // }
         });
+        
     </script>
 </div>
