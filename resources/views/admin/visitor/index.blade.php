@@ -14,7 +14,6 @@
   <div class="bg-container">
     <div class="main-container container d-flex flex-column" style="margin-top: 150px; padding:20px;">
     <h1>All Visitor</h1>
-    </p>
     @if (session('error'))
     <div class="alert alert-danger alert-dismissible fade show mt-3 mb-3" role="alert">
       {{ session('error') }}

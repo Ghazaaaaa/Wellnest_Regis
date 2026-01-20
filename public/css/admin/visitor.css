@@ -1,13 +1,122 @@
+@font-face {
+    font-family: 'PoppinsMedium';
+    src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+body {
+    font-family: 'PoppinsMedium', sans-serif;
+    background-color: #fff;
+    color: #000000;
+  }
+
+  a {
+    color: white !important;
+    text-transform: none !important;
+  }
+
 .bg-container {
     min-height: 100vh;
-    /* background-image: url('../../images/pattern_aceh_square.png'); */
-    background-position: center;
+    background-image: url('../../images/wellnest-bg.jpg');
+    background-repeat: no-repeat;
     background-size: cover;
-    background-color: #3b3b3b;
+    background-color: white;
     padding: 10px;
 }
 
 .main-container {
-    background-color: rgb(255, 255, 255);
-    border-radius: 20px;
-  }
+    background: white;
+    border-radius: 25px;
+}
+
+.header-area.header-style-one{
+    background: white !important;
+}
+
+.header-style-one .main-nav ul > li a:hover {
+    color: #0f9d7f !important;
+    background: white !important;
+    border-color: #0f9d7f !important;
+}
+
+.header-style-one .main-nav ul > li button:hover {
+    color: #0f9d7f !important;
+    background: white !important;
+    border-color: #0f9d7f !important;
+}
+
+.primary-btn-fill {
+    margin: auto;
+    text-align: center;
+    width: 150px !important;
+}
+
+.visitor-info {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.visitor-info h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+.visitor-details {
+    display: grid;
+    gap: 15px;
+}
+
+.visitor-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.visitor-detail-item i {
+    color: #4CAF50;
+    font-size: 1.2rem;
+}
+
+.visitor-detail-item span {
+    color: #666;
+}
+
+.visitor-detail-item strong {
+    color: #333;
+    margin-left: 5px;
+}
+
+.alert {
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.footer-bottom {
+    padding: 3%;
+}

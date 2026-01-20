@@ -22,9 +22,9 @@
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
                             <div class="mb-3 text-start">
-                                <label for="activity" class="form-label">Select Active Booth/Activity:</label>
+                                <label for="activity" class="form-label">Select Active Booth/Activity</label>
                                 <select class="form-control" id="activity_id" name="activity_id">
-                                    <option value="">-- Select Activity --</option>
+                                    <option value="">-Select Activity-</option>
                                     @foreach(\App\Models\Activity::all() as $activity)
                                         <option value="{{ $activity->id }}">{{ $activity->name }}</option>
                                     @endforeach
