@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
+    <link rel="icon" href={{asset('images/wellnest-logo-1.png')}} type="image/gif" sizes="20x20">
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href={{asset('css/bootstrap.min.css')}} >
     <link href={{asset('css/exhibitor/login.css')}} rel="stylesheet" />
@@ -17,7 +18,7 @@
                     <div class="logo mb-4">
                         <img src={{asset('images/wellnest-logo-1.png')}} width="75%" alt="halal_expo_logo">
                     </div>
-                    
+
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
                             <div class="mb-3 text-start">
@@ -33,12 +34,12 @@
                             <label for="email" class="form-label">{{ __('EMAIL') }}</label>
                             <input id="email" type="text" class="form-control" type="email" name="email" placeholder="Enter Email" autofocus autocomplete="username">
                         </div>
-        
+
                         <div class="mb-3 text-start">
                             <label for="password" class="form-label">{{ __('PASSWORD') }}</label>
                             <input id="password" type="password" class="form-control" name="password" placeholder="Enter Password" required>
                         </div>
-        
+
                         <div class="btn-container mt-3">
                             <button type="submit" id="btnLogin" class="btn btn-login w-100">{{ __('LOGIN') }}</button>
                         </div>
@@ -58,7 +59,7 @@
                 // Simpan keduanya ke Local Storage
                 localStorage.setItem('selected_activity_id', activityId);
                 localStorage.setItem('selected_activity_name', activityName);
-                
+
                 this.closest('form').submit();
             } else {
                 alert('Pilih kegiatan terlebih dahulu!');
@@ -68,4 +69,4 @@
 </body>
 </html>
 
-    
+

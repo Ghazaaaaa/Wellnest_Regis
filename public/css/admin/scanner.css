@@ -1,3 +1,10 @@
+@font-face {
+    font-family: 'PoppinsMedium';
+    src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 body {
     font-family: 'PoppinsMedium', sans-serif;
     background-color: #fff;
@@ -5,6 +12,7 @@ body {
   }
 
   a {
+    color: white !important;
     text-transform: none !important;
   }
 
@@ -14,7 +22,29 @@ body {
     background-repeat: no-repeat;
     background-size: cover;
     background-color: whitesmoke;
-    /* padding: 10px; */
+    padding: 10px;
+}
+
+.header-area.header-style-one{
+    background: white !important;
+}
+
+.header-style-one .main-nav ul > li a:hover {
+    color: #0f9d7f !important;
+    background: white !important;
+    border-color: #0f9d7f !important;
+}
+
+.header-style-one .main-nav ul > li button:hover {
+    color: #0f9d7f !important;
+    background: white !important;
+    border-color: #0f9d7f !important;
+}
+
+.primary-btn-fill {
+    margin: auto;
+    text-align: center;
+    width: 150px !important;
 }
 
 .scanner-container {
@@ -29,7 +59,8 @@ body {
 }
 
 .scanner-header h1 {
-    color: #333;
+    color: #2BB0AE;
+    font-weight: 800;
     font-size: 2.5rem;
     margin-bottom: 10px;
 }
@@ -52,6 +83,10 @@ body {
     border-radius: 15px;
     padding: 20px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.scanner-controls button.btn-primary {
+    background: #2BB0AE;
 }
 
 .scanner-camera {
