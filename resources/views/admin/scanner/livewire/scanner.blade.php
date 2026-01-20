@@ -13,7 +13,7 @@
                 <div class="scanner-header">
                     <h1>QR Code Scanner</h1>
                     <p class="text-muted">Scan the visitor's QR Code to check in.</p>
-                    <div class="alert alert-info">
+                    <div wire:ignore class="alert alert-info">
                         Bertugas di: <strong id="display-activity-name">Memuat...</strong>
                     </div>
                 </div>
@@ -264,24 +264,19 @@
             }, 10000);
         });
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const activityId = localStorage.getItem('selected_activity_id');
-            const activityName = localStorage.getItem('selected_activity_name');
-            
-            // Tampilkan nama di UI (untuk admin)
-            if (activityName) {
-                document.getElementById('display-activity-name').innerText = activityName;
-            }
+        document.addEventListener('DOMContentLoaded', loadActivityName);
 
-            // Kirim ID ke Livewire (untuk proses database)
-            // if (activityId) {
-            //     // Jika Livewire v2:
-            //     console.log("Mengirim ID ke Livewire:", activityId);
-            //     window.livewire.emit('setActivityFromStorage', activityId);
-            //     // Jika Livewire v3 (opsional):
-            //     // Livewire.dispatch('setActivityFromStorage', { id: activityId });
-            // }
+        // Jalankan kembali setiap kali Livewire selesai melakukan update (PENTING)
+        document.addEventListener('livewire:load', function () {
+            window.livewire.hook('message.processed', (message, component) => {
+                loadActivityName();
+            });
         });
-        
+        function loadActivityName() {
+            const name = localStorage.getItem('selected_activity_name');
+            if (name) {
+                document.getElementById('display-activity-name').innerText = name;
+            }
+        }
     </script>
 </div>
