@@ -21,7 +21,7 @@ body {
     background-image: url('../../images/wellnest-bg.jpg');
     background-repeat: no-repeat;
     background-size: cover;
-    background-color: whitesmoke;
+    background-color: white;
     padding: 10px;
 }
 
@@ -85,6 +85,10 @@ body {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+.scanner-controls button{
+    width: 200px;
+}
+
 .scanner-controls button.btn-primary {
     background: #2BB0AE;
 }
@@ -117,6 +121,7 @@ body {
 }
 
 .scanner-controls .btn {
+    margin: 5px 10px;
     padding: 12px 30px;
     font-size: 1.1rem;
     border-radius: 8px;
@@ -237,4 +242,8 @@ body {
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+.footer-bottom {
+    padding: 3%;
 }

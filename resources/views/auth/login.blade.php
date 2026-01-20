@@ -16,7 +16,7 @@
             <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100">
                 <div class="login-box text-center">
                     <div class="logo mb-4">
-                        <img src={{asset('images/wellnest-logo-1.png')}} width="75%" alt="halal_expo_logo">
+                        <img src={{asset('images/wellnest-logo-1.png')}} width="50%" alt="Wellnest Festival Logo">
                     </div>
 
                     <form method="POST" action="{{ route('login') }}">
@@ -31,17 +31,17 @@
                                 </select>
                             </div>
                         <div class="mb-3 text-start">
-                            <label for="email" class="form-label">{{ __('EMAIL') }}</label>
+                            <label for="email" class="form-label">{{ __('Email') }}</label>
                             <input id="email" type="text" class="form-control" type="email" name="email" placeholder="Enter Email" autofocus autocomplete="username">
                         </div>
 
                         <div class="mb-3 text-start">
-                            <label for="password" class="form-label">{{ __('PASSWORD') }}</label>
+                            <label for="password" class="form-label">{{ __('Password') }}</label>
                             <input id="password" type="password" class="form-control" name="password" placeholder="Enter Password" required>
                         </div>
 
                         <div class="btn-container mt-3">
-                            <button type="submit" id="btnLogin" class="btn btn-login w-100">{{ __('LOGIN') }}</button>
+                            <button type="submit" id="btnLogin" class="btn btn-login w-100">{{ __('Login') }}</button>
                         </div>
                     </form>
                 </div>

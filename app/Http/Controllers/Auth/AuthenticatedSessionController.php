@@ -33,7 +33,7 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $currentIp = $request->ip();
 
-        
+
         if($user->hasRole('admin')){
             return redirect()->route('admin.dashboard');
         }
@@ -53,7 +53,7 @@ class AuthenticatedSessionController extends Controller
         //         'two_factor_last_verified_at' => now(),
         //         'last_login_ip' => $currentIp,
         //     ]);
-    
+
         //     return redirect()->intended(RouteServiceProvider::HOME);
         // }
 
@@ -61,7 +61,7 @@ class AuthenticatedSessionController extends Controller
         // if ($user->last_login_ip !== $currentIp) {
         //     $user->generateTwoFactorCode();
         //     $user->notify(new SendTwoFactorCode());
-    
+
         // }
         // End of 2FA
 
@@ -88,6 +88,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }

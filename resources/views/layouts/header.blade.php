@@ -4,9 +4,9 @@
             <div class="row my-3">
                 <div class="col-xl-2 col-lg-12 col-md-12 col-sm-12 col-xs-12 d-xl-flex align-items-center">
                     <div class="logo d-flex align-items-center justify-content-between">
-                        <a href={{route('home')}}>
+                        {{-- <a href={{route('home')}}> --}}
                             <img src={{asset('images/wellnest-logo-1.png')}} alt="Wellnest Festival Logo" style="max-height: 80px" >
-                        </a>
+                        {{-- </a> --}}
                         <div class="mobile-menu d-flex ">
                             <a href="javascript:void(0)" class="hamburger d-block d-xl-none">
                                 <span class="h-top"></span>

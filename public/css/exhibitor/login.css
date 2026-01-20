@@ -1,3 +1,23 @@
+@font-face {
+    font-family: 'PoppinsMedium';
+    src: url('/fonts/poppins/Poppins-Medium.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+body {
+    font-family: 'PoppinsMedium', sans-serif;
+    background-color: #fff;
+    color: #000000;
+  }
+
+.bg {
+    min-height: 100vh;
+    background-image: url('../../images/wellnest-bg.jpg');
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
 .form-container {
     min-height: 100vh;
     background-image: url('../../images/pattern_aceh_square.png');
@@ -14,7 +34,7 @@
 
 .login-box {
     margin-top: 90px;
-    /* background-color: #8d8d8dd9; */
+    background: white;
     padding: 50px 30px;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -46,13 +66,13 @@
     font-weight: 700;
     border: 1px solid transparent;
   }
-  
+
   .btn-login:hover {
     background-color: transparent;
     color: black;
     border: 1px solid #2BB0AE;
   }
-  
+
 
 @media screen and (max-width: 480px) {
     .login-box {
