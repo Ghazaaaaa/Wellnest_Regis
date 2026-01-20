@@ -20,7 +20,15 @@
                     
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
-        
+                            <div class="mb-3 text-start">
+                                <label for="activity" class="form-label">Pilih Kegiatan yang Sedang Berjalan:</label>
+                                <select class="form-control" id="activity_id" name="activity_id">
+                                    <option value="">-- Pilih Kegiatan --</option>
+                                    @foreach(\App\Models\Activity::all() as $activity)
+                                        <option value="{{ $activity->id }}">{{ $activity->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         <div class="mb-3 text-start">
                             <label for="email" class="form-label">{{ __('EMAIL') }}</label>
                             <input id="email" type="text" class="form-control" type="email" name="email" placeholder="Enter Email" autofocus autocomplete="username">
@@ -32,13 +40,31 @@
                         </div>
         
                         <div class="btn-container mt-3">
-                            <button type="submit" class="btn btn-login w-100">{{ __('LOGIN') }}</button>
+                            <button type="submit" id="btnLogin" class="btn btn-login w-100">{{ __('LOGIN') }}</button>
                         </div>
                     </form>
                 </div>
             </div>
         </section>
     </div>
+
+    <script>
+        document.getElementById('btnLogin').addEventListener('click', function() {
+            const select = document.getElementById('activity_id');
+            const activityId = select.value;
+            const activityName = select.options[select.selectedIndex].text; // Mengambil nama kegiatan
+
+            if (activityId) {
+                // Simpan keduanya ke Local Storage
+                localStorage.setItem('selected_activity_id', activityId);
+                localStorage.setItem('selected_activity_name', activityName);
+                
+                this.closest('form').submit();
+            } else {
+                alert('Pilih kegiatan terlebih dahulu!');
+            }
+        });
+    </script>
 </body>
 </html>
 

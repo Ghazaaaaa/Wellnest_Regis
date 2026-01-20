@@ -13,14 +13,8 @@
                 <div class="scanner-header">
                     <h1>QR Code Scanner</h1>
                     <p class="text-muted">Scan the visitor's QR Code to check in.</p>
-                    <div class="mb-3">
-                        <label for="activity" class="form-label">Pilih Kegiatan yang Sedang Berjalan:</label>
-                        <select class="form-control" id="activity" wire:model="selectedActivityId">
-                            <option value="">-- Pilih Kegiatan --</option>
-                            @foreach($activities as $activity)
-                                <option value="{{ $activity->id }}">{{ $activity->name }}</option>
-                            @endforeach
-                        </select>
+                    <div class="alert alert-info">
+                        Bertugas di: <strong id="display-activity-name">Memuat...</strong>
                     </div>
                 </div>
 
@@ -266,6 +260,24 @@
                 const alert = document.querySelector('.alert');
                 if (alert) alert.remove();
             }, 10000);
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Ambil data dari Local Storage
+            const activityId = localStorage.getItem('selected_activity_id');
+            const activityName = localStorage.getItem('selected_activity_name');
+            
+            // 2. Tampilkan Nama Kegiatan ke elemen HTML di atas
+            if (activityName) {
+                document.getElementById('display-activity-name').innerText = activityName;
+            } else {
+                document.getElementById('display-activity-name').innerText = "Kegiatan Belum Dipilih";
+            }
+
+            // 3. Kirim ID ke Livewire agar bisa dipakai buat proses Scan
+            if (activityId) {
+                window.livewire.emit('setActivityFromStorage', activityId);
+            }
         });
     </script>
 </div>

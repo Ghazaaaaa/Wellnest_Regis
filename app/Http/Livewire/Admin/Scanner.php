@@ -24,16 +24,22 @@ class Scanner extends Component
     const MSG_QR_SCANNED = 'QR Code berhasil di-scan: %s';
     const MSG_SYSTEM_ERROR = 'Terjadi kesalahan sistem. Silakan coba lagi.';
 
-    protected $listeners = ['qrScanned' => 'handleScan'];
-
+    public $activityIdFromStorage;
+    protected $listeners = [
+        'qrScanned' => 'handleScan',
+        'setActivityFromStorage' => 'updateActivityId'
+    ];
     protected $qrScannerService;
 
-    public $selectedActivityId;
     public $activities = [];
 
     public function boot(QrScannerService $qrScannerService)
     {
         $this->qrScannerService = $qrScannerService;
+    }
+    public function updateActivityId($id)
+    {
+        $this->activityIdFromStorage = $id;
     }
 
     public function mount(){
@@ -49,13 +55,14 @@ class Scanner extends Component
     public function handleScan($qrData)
     {
         try {
+            $activityId = $this->activityIdFromStorage;
             // Validate QR data
             if (empty($qrData)) {
                 $this->setErrorResponse(self::MSG_QR_NOT_FOUND);
                 return;
             }
 
-            if (!$this->selectedActivityId){
+            if (!$activityId) {
                 $this->setErrorResponse('Silakan pilih aktivitas terlebih dahulu.');
                 return;
             }
@@ -64,7 +71,7 @@ class Scanner extends Component
             $this->dispatchBrowserEvent('play-beep');
 
             // Process QR scan
-            $result = $this->qrScannerService->processQrScan($qrData, $this->selectedActivityId);
+            $result = $this->qrScannerService->processQrScan($qrData, $activityId);
 
             if (!$result['success']) {
                 $this->setErrorResponse($result['message']);

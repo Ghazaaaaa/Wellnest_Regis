@@ -28,3 +28,13 @@
         </div>
     </div>
 </div>
+<script>
+    function clearBoothSession() {
+        // Menghapus data spesifik kegiatan
+        localStorage.removeItem('selected_activity_id');
+        localStorage.removeItem('selected_activity_name');
+        
+        // Atau jika ingin hapus SEMUA data di local storage:
+        // localStorage.clear();
+    }
+</script>
