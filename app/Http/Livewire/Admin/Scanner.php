@@ -20,9 +20,9 @@ class Scanner extends Component
     const TYPE_INFO = 'info';
 
     // Message texts
-    const MSG_QR_NOT_FOUND = 'QR Code tidak terdaftar.';
-    const MSG_QR_SCANNED = 'QR Code berhasil di-scan: %s';
-    const MSG_SYSTEM_ERROR = 'Terjadi kesalahan sistem. Silakan coba lagi.';
+    const MSG_QR_NOT_FOUND = 'QR Code not registered.';
+    const MSG_QR_SCANNED = 'QR Code successfully scanned: %s';
+    const MSG_SYSTEM_ERROR = 'System error occurred. Please try again.';
 
     protected $listeners = [
         'qrScanned' => 'handleScan',
@@ -51,7 +51,7 @@ class Scanner extends Component
             }
 
             if (!$activityId) {
-                $this->setErrorResponse('Silakan pilih aktivitas terlebih dahulu.');
+                $this->setErrorResponse('Session expired or activity not selected. Please login again.');
                 return;
             }
 

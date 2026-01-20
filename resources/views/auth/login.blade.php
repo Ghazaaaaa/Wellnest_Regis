@@ -22,9 +22,9 @@
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
                             <div class="mb-3 text-start">
-                                <label for="activity" class="form-label">Pilih Kegiatan yang Sedang Berjalan:</label>
+                                <label for="activity" class="form-label">Select Active Booth/Activity:</label>
                                 <select class="form-control" id="activity_id" name="activity_id">
-                                    <option value="">-- Pilih Kegiatan --</option>
+                                    <option value="">-- Select Activity --</option>
                                     @foreach(\App\Models\Activity::all() as $activity)
                                         <option value="{{ $activity->id }}">{{ $activity->name }}</option>
                                     @endforeach
@@ -50,20 +50,21 @@
     </div>
 
     <script>
-        document.getElementById('btnLogin').addEventListener('click', function() {
+        document.querySelector('form').addEventListener('submit', function(e) {
             const select = document.getElementById('activity_id');
             const activityId = select.value;
-            const activityName = select.options[select.selectedIndex].text; // Mengambil nama kegiatan
+            const activityName = select.options[select.selectedIndex].text;
 
-            if (activityId) {
-                // Simpan keduanya ke Local Storage
-                localStorage.setItem('selected_activity_id', activityId);
-                localStorage.setItem('selected_activity_name', activityName);
-
-                this.closest('form').submit();
-            } else {
-                alert('Pilih kegiatan terlebih dahulu!');
+            // Validasi: Jika activity_id kosong, batalkan submit
+            if (!activityId) {
+                e.preventDefault(); // Menghentikan form dikirim ke server
+                alert('Silakan pilih booth/kegiatan terlebih dahulu!');
+                return false;
             }
+
+            // Jika ada, simpan ke Local Storage
+            localStorage.setItem('selected_activity_id', activityId);
+            localStorage.setItem('selected_activity_name', activityName);
         });
     </script>
 </body>

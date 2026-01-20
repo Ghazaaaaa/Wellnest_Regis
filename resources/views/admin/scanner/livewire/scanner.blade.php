@@ -14,7 +14,7 @@
                     <h1>QR Code Scanner</h1>
                     <p class="text-muted">Scan the visitor's QR Code to check in.</p>
                     <div wire:ignore class="alert alert-info">
-                        Bertugas di: <strong id="display-activity-name">Memuat...</strong>
+                        Current Booth: <strong id="display-activity-name">Loading...</strong>
                     </div>
                 </div>
 
@@ -24,7 +24,7 @@
 
                 <div class="scanner-controls">
                     <button class="btn btn-primary" onclick="startScanner()">
-                        <i class="bi bi-camera"></i> Start Scan
+                        <i class="bi bi-camera"></i> Start Scanning
                     </button>
                     <button class="btn btn-secondary" onclick="switchCamera()" id="switch-camera-btn" style="display: none;">
                         <i class="bi bi-arrow-repeat"></i> Switch Camera
@@ -43,12 +43,12 @@
                         @if(isset($scanData))
                             <div class="visitor-detail-item">
                                 <i class="bi bi-person"></i>
-                                <span>Nama:</span>
+                                <span>Name:</span>
                                 <strong>{{ $scanData['visitor_name'] }}</strong>
                             </div>
                             <div class="visitor-detail-item">
                             <i class="bi bi-archive"></i>
-                                <span>Tiket:</span>
+                                <span>Ticket:</span>
                                 <strong>{{ $scanData['product_name'] }}</strong>
                             </div>
                             <div class="visitor-detail-item">
@@ -274,8 +274,12 @@
         });
         function loadActivityName() {
             const name = localStorage.getItem('selected_activity_name');
-            if (name) {
-                document.getElementById('display-activity-name').innerText = name;
+            const displayElement = document.getElementById('display-activity-name');
+            
+            if (name && displayElement) {
+                displayElement.innerText = name;
+            } else if (displayElement) {
+                displayElement.innerText = "No Activity Selected";
             }
         }
     </script>
