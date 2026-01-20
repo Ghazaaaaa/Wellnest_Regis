@@ -93,6 +93,10 @@ body {
     background: #2BB0AE;
 }
 
+.scanner-controls button.btn-primary:hover {
+    background: #2BB0AE;
+}
+
 .scanner-camera {
     width: 100%;
     max-width: 500px;
