@@ -750,7 +750,7 @@ button[type="submit"].primary-edit:hover {
   font-size: 17px;
   color: #ffffff;
   font-family: "Barlow", sans-serif;
-  background: #CC0000;
+  background-color: #2BB0AE;
   border-radius: 5px;
   border: 2px solid #cc000000;
   display: inline-block;
@@ -1233,7 +1233,7 @@ button[type="submit"].primary-edit:hover {
 }
 
 header .header-style-one {
-  background: whitesmoke;
+  background: white;
   background-repeat: no-repeat;
   background-size: cover;
   position: absolute;

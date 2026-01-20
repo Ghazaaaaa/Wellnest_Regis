@@ -1,11 +1,11 @@
 <header>
     <div class="header-area header-style-one">
         <div class="container">
-            <div class="row">
+            <div class="row mt-3">
                 <div class="col-xl-2 col-lg-12 col-md-12 col-sm-12 col-xs-12 d-xl-flex align-items-center">
                     <div class="logo d-flex align-items-center justify-content-between">
                         <a href={{route('home')}}>
-                            <img src={{asset('images/cnn_Indonesia_logo.png')}} alt="logo" style="max-height: 100px" >
+                            <img src={{asset('images/wellnest-logo-1.png')}} alt="logo" style="max-height: 80px" >
                         </a>
                         {{-- <div class="mobile-menu d-flex ">
                             <a href="javascript:void(0)" class="hamburger d-block d-xl-none">
@@ -16,51 +16,51 @@
                         </div> --}}
                     </div>
                 </div>
-                
-                <div class="col-xl-8 col-lg-8 col-md-8 col-sm-6 col-xs-6">
+
+                <div class="align-middle my-auto col-xl-8 col-lg-8 col-md-8 col-sm-6 col-xs-6">
 
                     <nav class="main-nav">
                         <div class="inner-logo d-xl-none">
                             <a href={{route('home')}}><img src={{asset('images/logo-v2.png')}} alt=""></a>
                         </div>
                         <ul>
-                            
+
                             {{-- <li>
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('exhibitor.login')}}>EXHIBITOR</a>
                                 </div>
                             </li> --}}
-                            
+
                             {{-- @role('admin')
                             <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px;"  href={{route('admin.dashboard.orders')}}>ADMIN-ORDERS</a>
                                 </div>
-                            </li>                  
+                            </li>
                             <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.booths')}}>ADMIN-BOOTHS</a>
                                 </div>
-                            </li>      
+                            </li>
                             <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.customers')}}>ADMIN-EXHIBITOR-LIST</a>
                                 </div>
-                            </li>            
-     
+                            </li>
+
                             @endrole --}}
 
                             @role('admin|business-team|event-team|scanner')
                             <li class= "my-1">
                                 <div>
-                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.scanner')}}>VISITOR-SCANNER</a>
+                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.scanner')}}>Visitor Scanner</a>
                                 </div>
-                            </li>   
+                            </li>
                             <li class= "my-1">
                                 <div>
-                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.visitor.index')}}>ALL-VISITOR</a>
+                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.visitor.index')}}>All Visitors</a>
                                 </div>
-                            </li>            
+                            </li>
                             {{-- <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('client.dashboard')}}>CLIENT-DASHBOARD</a>
@@ -73,17 +73,17 @@
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.orders')}}>ORDER-LIST</a>
                                 </div>
-                            </li>                  
+                            </li>
                             <li>
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.booths')}}>BOOTH-LIST</a>
                                 </div>
-                            </li>      
+                            </li>
                                                         <li>
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('client.dashboard')}}>CLIENT-DASHBOARD</a>
                                 </div>
-                            </li>    
+                            </li>
 
                             @endrole --}}
 
@@ -97,7 +97,7 @@
                                 </form>
                             </li>
                             @endif
-                        </ul>  
+                        </ul>
                     </nav>
                 </div>
 

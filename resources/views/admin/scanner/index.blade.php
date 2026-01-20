@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title')
-  Admin - Scanner Page
+  Admin Scanner Page -Wellnest Festival 2026
 @endsection
 
 
