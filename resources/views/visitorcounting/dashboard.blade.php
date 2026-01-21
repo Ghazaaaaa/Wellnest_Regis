@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title')
-  Client Dashboard - Indonesia International Halal Festival
+  Visitor Counting - Wellnest Festival Dashboard
 @endsection
 
 @section('styles')
@@ -83,8 +83,7 @@
       <div style="justify-items: center">
         <h3 class="mb-5 visitor-report-title">Booth Visitor Count</h3>
       </div>
-      @livewire('concert.visitor-summary')
-      @livewireScripts
+      @livewire('visitor-counting.visitor-summary')
       <!-- <div class="mt-4 mb-5">
         <div class="card-custom p-4"  style="width: 100%;">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -98,6 +97,7 @@
     </div>
     </div>
   </div>
+  @livewireScripts
 @endsection
 
 
