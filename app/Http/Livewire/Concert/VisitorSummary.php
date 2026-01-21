@@ -12,24 +12,29 @@ class VisitorSummary extends Component
 
     public function setVisitorSummary()
     {
-        // Tentukan ID aktivitas konser Anda di sini
         $concertActivityId = 99; 
 
-        // 1. Total yang sudah "Clear" (Memenuhi syarat masuk konser)
+        // --- LOGIKA LAMA (TETAP DIPERTAHANKAN) ---
         $qualifiedCount = VisitorVisitorQr::where('status', 'Clear')->count();
+
+        // --- LOGIKA BARU ---
+        // 1. Ambil total semua visitor yang memiliki QR (tanpa peduli status kualifikasi)
+        $totalAllVisitors = VisitorVisitorQr::count(); 
 
         // 2. Total yang sudah benar-benar Scan di Pintu Konser
         $scannedConcertCount = VisitorActivity::where('activities_id', $concertActivityId)
             ->whereNotNull('checkin_at')
             ->count();
 
-        // 3. Menghitung sisa (Yang sudah Clear tapi belum masuk gate konser)
-        $waitingToEnter = $qualifiedCount - $scannedConcertCount;
+        // 3. Menghitung yang BELUM scan (Total Visitor - Yang sudah Scan)
+        $yetToScan = $totalAllVisitors - $scannedConcertCount;
 
+        // Simpan ke dalam stats tanpa menghapus key lama agar view tidak error
         $this->concertStats = [
-            'qualified' => $qualifiedCount,
+            'qualified' => $qualifiedCount, // Tetap ada jika ingin ditampilkan/disembunyikan nanti
             'scanned'   => $scannedConcertCount,
-            'waiting'   => $waitingToEnter > 0 ? $waitingToEnter : 0,
+            'waiting'   => $yetToScan > 0 ? $yetToScan : 0, // Sekarang "waiting" berarti belum scan
+            'total'     => $totalAllVisitors, // Tambahan info total visitor
         ];
     }
 

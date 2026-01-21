@@ -43,44 +43,46 @@ class DashboardController extends Controller
     {
         $token = env('CLIENT_TOKEN');
         $user = Auth::user();
+        $concertActivityId = 99; // ID Gate Konser Anda
 
-        // Proteksi akses
         if (!$user || !$user->hasRole(['business-team', 'event-team', 'admin', 'scanner'])) {
-            if ($request->token !== $token) {
-                abort(404);
-            }
+            if ($request->token !== $token) { abort(404); }
         }
 
-        // Ambil data produk dengan relasi QR-nya
         $visitorProducts = \App\Models\VisitorProduct::with(['orderDetails.visitorVisitorQr'])->get();
 
         $chartData = [
             'labels' => [],
-            'registered' => [], // Total pendaftar
-            'qualified' => [],  // Pengunjung yang statusnya sudah 'Clear' (siap masuk konser)
-            'entered' => [],    // Pengunjung yang sudah scan di gate konser (checkin_at tidak null)
+            'registered' => [], 
+            'qualified' => [],  // Kode lama dipertahankan
+            'entered' => [],    
         ];
 
         foreach ($visitorProducts as $product) {
-            // 1. Total Terdaftar per Produk
+            // 1. Total Terdaftar (Semua yang beli produk ini)
             $registered = $product->orderDetails->count();
 
-            // 2. Menghitung yang sudah "Clear" (Syarat misi selesai)
+            // 2. Qualified (Tetap dihitung sesuai permintaan Anda, meski mungkin tidak tampil di JS)
             $qualified = $product->orderDetails->filter(function ($orderDetail) {
                 return $orderDetail->visitorVisitorQr && 
                     $orderDetail->visitorVisitorQr->status === 'Clear';
             })->count();
 
-            // 3. Menghitung yang sudah masuk Gate Konser (checkin_at terisi)
-            $entered = $product->orderDetails->filter(function ($orderDetail) {
-                return $orderDetail->visitorVisitorQr && 
-                    $orderDetail->visitorVisitorQr->checkin_at !== null;
-            })->count();
+            /**
+             * 3. Entered (Logika Baru)
+             * Kita menghitung berapa banyak QR dari produk ini yang sudah tercatat 
+             * di tabel VisitorActivity untuk Gate Konser (ID 99)
+             */
+            $visitorQrIds = $product->orderDetails->pluck('visitorVisitorQr.id')->filter()->toArray();
+            
+            $entered = \App\Models\VisitorActivity::whereIn('visitor_qr_id', $visitorQrIds)
+                ->where('activities_id', $concertActivityId)
+                ->whereNotNull('checkin_at')
+                ->count();
 
-            // Masukkan ke array Chart
             $chartData['labels'][] = $product->name;
             $chartData['registered'][] = $registered;
-            $chartData['qualified'][] = $qualified;
+            $chartData['qualified'][] = $qualified; // Tetap dikirim ke JSON
             $chartData['entered'][] = $entered;
         }
 

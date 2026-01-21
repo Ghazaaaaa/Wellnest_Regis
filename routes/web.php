@@ -230,8 +230,8 @@ Route::get('/get-visitor-chart-data', [\App\Http\Controllers\Client\DashboardCon
 ->name('client.get-visitor-chart-data');
 
 Route::get('/dashboard-for-concert', [\App\Http\Controllers\Concert\DashboardController::class, 'index'])->name('concert.dashboard');
-Route::get('/get-visitor-chart-data', [\App\Http\Controllers\Concert\DashboardController::class, 'getVisitorChartData'])
-->name('concert.get-visitor-chart-data');
+Route::get('/get-concert-chart-data', [\App\Http\Controllers\Concert\DashboardController::class, 'getVisitorChartData'])
+->name('concert.get-concertVisitor-chart-data');
 
 Route::get('/dashboard-for-counting-visitor', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('counting.dashboard');
 
