@@ -12,7 +12,7 @@
 
 @section('content')
   <div class="bg-container">
-    <div class="main-container container d-flex flex-column justify-content-center align-items-center"  style="padding-top: 200px">
+    <div class="main-container container d-flex flex-column justify-content-center align-items-center"  style="padding-top: 150px">
     {{-- <div class="d-flex exhibitor-section-container gap-4">
       <div class="booth-selection-container">
       <div>
@@ -47,7 +47,7 @@
                             <img src={{asset('images/icons/clear.png')}} alt="">
                         </h3>
                         <h4 id="booth-booked-by" class="mb-0 mt-2 fs-5"></h4>
-                        
+
                         <h5 id="booth-subproduct" class="mb-1 mt-0 fs-6"></h5>
                         <p id="booth-notes" class="mb-2"></p>
 
@@ -63,7 +63,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <p id="booth-subporduct"></p>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
           @livewire('client.booth-summary')
            @livewireScripts
         </div>
-        
+
       </div>
     </div> --}}
     <div class="visitor-section-container text-center">

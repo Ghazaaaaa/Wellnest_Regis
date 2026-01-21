@@ -2,19 +2,24 @@
     <div class="d-flex flex-wrap gap-3 justify-content-center text-light">
 
         @forelse($boothStats as $booth)
-            <div class="card-custom text-center p-3 d-flex flex-column">
-                
+            <div class="my-2 card-custom col-2 text-center p-3 d-flex flex-column">
                 <h6 class="fw-bold text-white fs-4 card-title-fixed">
                     {{ $booth['activity_name'] }}
                 </h6>
-
-                <p class="text-white fw-semibold small">Total Visitor (Checked-in)</p>
                 <hr class="card-divider">
-
-                <div class="mt-auto">
-                    <h2 class="display-4 fw-bold text-light">
-                        {{ $booth['total_visitor'] }}
-                    </h2>
+                <div class="d-flex  justify-content-center">
+                    <div class="m-auto">
+                        <p class="text-white fw-semibold small text-wrap">Checked-in <br> Visitors</p>
+                        <h2 class="display-4 fw-bold text-light">
+                            {{ $booth['total_visitor'] }}
+                        </h2>
+                    </div>
+                    <div class="m-auto">
+                        <p class="text-white fw-semibold small text-wrap">Not Yet <br> Checked-in</p>
+                        <h2 class="display-4 fw-bold text-light">
+                            {{ $booth['total_not_scanned'] }}
+                        </h2>
+                    </div>
                 </div>
 
             </div>
@@ -29,7 +34,7 @@
     {{-- Opsional: Menampilkan Total Semua Scan di bawahnya --}}
     @if($totalAllScans > 0)
         <div class="text-center mt-5 mb-5">
-            <h5 class="text-white total-scan">Total Keseluruhan Scan: {{ $totalAllScans }}</h5>
+            <h5 class="text-white total-scan">Total Scans From All Booths: {{ $totalAllScans }}</h5>
         </div>
     @endif
 </div>

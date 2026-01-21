@@ -23,7 +23,7 @@
                         <div class="inner-logo d-xl-none">
                             <a href={{route('home')}}><img src={{asset('images/wellnest-logo-1.png')}} alt="Wellnest Festival Logo" style="max-height: 80px"></a>
                         </div>
-                        <ul class="mx-4 justify-content-center">
+                        <ul class="mx-4">
 
                             {{-- <li>
                                 <div>
@@ -56,9 +56,19 @@
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.scanner')}}>Visitor Scanner</a>
                                 </div>
                             </li>
-                            <li class= "my-1">
+                            {{-- <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.visitor.index')}}>All Visitors</a>
+                                </div>
+                            </li> --}}
+                            <li class= "my-1">
+                                <div>
+                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('counting.dashboard')}}>Booth Visitors</a>
+                                </div>
+                            </li>
+                            <li class= "my-1">
+                                <div>
+                                    <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('concert.dashboard')}}>Concert Visitors</a>
                                 </div>
                             </li>
                             {{-- <li class= "my-1">

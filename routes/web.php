@@ -229,7 +229,7 @@ Route::get('/get-booth-details-client/{id}', [App\Http\Controllers\Client\BoothC
 Route::get('/get-visitor-chart-data', [\App\Http\Controllers\Client\DashboardController::class, 'getVisitorChartData'])
 ->name('client.get-visitor-chart-data');
 
-Route::get('/dashboard-for-concert', [\App\Http\Controllers\Concert\DashboardController::class, 'index'])->name('concert.dashboard');
+Route::get('dashboard-for-concert', [\App\Http\Controllers\Concert\DashboardController::class, 'index'])->name('concert.dashboard');
 Route::get('/get-concert-chart-data', [\App\Http\Controllers\Concert\DashboardController::class, 'getVisitorChartData'])
 ->name('concert.get-concertVisitor-chart-data');
 

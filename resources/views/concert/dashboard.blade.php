@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title')
-  Client Dashboard - Indonesia International Halal Festival
+  Concert Dashboard - Wellnest Festival Dashboard
 @endsection
 
 @section('styles')
@@ -47,7 +47,7 @@
                             <img src={{asset('images/icons/clear.png')}} alt="">
                         </h3>
                         <h4 id="booth-booked-by" class="mb-0 mt-2 fs-5"></h4>
-                        
+
                         <h5 id="booth-subproduct" class="mb-1 mt-0 fs-6"></h5>
                         <p id="booth-notes" class="mb-2"></p>
 
@@ -63,7 +63,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <p id="booth-subporduct"></p>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
           @livewire('client.booth-summary')
            @livewireScripts
         </div>
-        
+
       </div>
     </div> --}}
     <div class="visitor-section-container text-center">

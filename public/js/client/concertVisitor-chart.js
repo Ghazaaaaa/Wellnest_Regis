@@ -10,21 +10,21 @@ $(document).ready(function () {
         chartInstance = new Chart(ctx, {
             type: "bar",
             data: {
-                labels: data.labels, 
+                labels: data.labels,
                 datasets: [
                     {
-                        label: "Total Registered (Tiket/QR)",
-                        backgroundColor: "#36AFB2", 
+                        label: "Total Registered (Ticket/QR)",
+                        backgroundColor: "#36AFB2",
                         borderColor: "#01b7ba",
                         borderWidth: 1,
-                        data: data.registered, 
+                        data: data.registered,
                     },
                     {
-                        label: "Entered (Sudah Scan)",
-                        backgroundColor: "#FDDC71", 
+                        label: "Entered (Already scanned)",
+                        backgroundColor: "#FDDC71",
                         borderColor: "#ffd753",
                         borderWidth: 1,
-                        data: data.entered, 
+                        data: data.entered,
                     }
                 ],
             },
@@ -34,20 +34,20 @@ $(document).ready(function () {
                 scales: {
                     x: {
                         ticks: {
-                            color: '#403d3d'  
+                            color: '#403d3d'
                         }
                     },
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            stepSize: 1 
+                            stepSize: 1
                         },
                     }
                 },
                 plugins: {
                     legend: {
                         labels: {
-                            color: '#535353' 
+                            color: '#535353'
                         }
                     }
                 }
