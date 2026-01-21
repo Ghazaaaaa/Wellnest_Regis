@@ -10,21 +10,21 @@ $(document).ready(function () {
         chartInstance = new Chart(ctx, {
             type: "bar",
             data: {
-                labels: data.labels, // Nama Event/Gate
+                labels: data.labels, 
                 datasets: [
                     {
                         label: "Total Registered (Tiket/QR)",
-                        backgroundColor: "rgba(54, 162, 235, 0.6)", // Biru
-                        borderColor: "rgb(54, 162, 235)",
+                        backgroundColor: "#36AFB2", 
+                        borderColor: "#01b7ba",
                         borderWidth: 1,
-                        data: data.registered, // Total Populasi Visitor
+                        data: data.registered, 
                     },
                     {
                         label: "Entered (Sudah Scan)",
-                        backgroundColor: "rgba(75, 192, 192, 0.6)", // Hijau Info
-                        borderColor: "rgb(75, 192, 192)",
+                        backgroundColor: "#FDDC71", 
+                        borderColor: "#ffd753",
                         borderWidth: 1,
-                        data: data.entered, // Yang sudah checkin_at tidak null
+                        data: data.entered, 
                     }
                 ],
             },
@@ -32,17 +32,22 @@ $(document).ready(function () {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
+                    x: {
+                        ticks: {
+                            color: '#403d3d'  
+                        }
+                    },
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            stepSize: 1 // Agar tidak muncul angka desimal jika visitor sedikit
-                        }
+                            stepSize: 1 
+                        },
                     }
                 },
                 plugins: {
                     legend: {
                         labels: {
-                            color: '#ae8c53' // Warna Gold agar sesuai tema
+                            color: '#535353' 
                         }
                     }
                 }

@@ -86,9 +86,9 @@
       @livewire('client.visitor-summary')
       @livewireScripts
       <div class="mt-4 mb-5">
-        <div class="card-custom p-4"  style="width: 100%;">
+        <div class="card-chart p-4"  style="width: 100%;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-gold mb-0">Visitor Statistics Chart</h5>
+                <h5 class="fw-bold text-dark mb-0">Visitor Statistics Chart</h5>
             </div>
             <div style="position: relative; height: 400px;">
                 <canvas id="visitorChart"></canvas>

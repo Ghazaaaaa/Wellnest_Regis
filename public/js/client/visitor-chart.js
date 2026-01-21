@@ -14,16 +14,16 @@ $(document).ready(function () {
                 datasets: [
                     {
                         label: "Registered",
-                        backgroundColor: "rgba(54, 162, 235, 0.5)",
-                        borderColor: "rgba(54, 162, 235, 1)",
+                        backgroundColor: "#36AFB2",
+                        borderColor: "#01b7ba",
                         borderWidth: 2,
                         borderRadius: 5,
                         data: data.registered,
                     },
                     {
                         label: "Check In",
-                        backgroundColor: "rgba(75, 192, 192, 0.5)",
-                        borderColor: "rgba(75, 192, 192, 1)",
+                        backgroundColor: "#FDDC71",
+                        borderColor: "#ffd753",
                         borderWidth: 2,
                         borderRadius: 5,
                         data: data.scanned, 
@@ -34,10 +34,22 @@ $(document).ready(function () {
                 responsive: true,
                 animation: false,
                 scales: {
+                     x: {
+                        ticks: {
+                            color: '#403d3d'  
+                        }
+                    },
                     y: {
                         beginAtZero: true,
                         ticks: {
                             precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#535353' 
                         }
                     }
                 }
