@@ -225,11 +225,15 @@ Route::get('/get-visitor-qr/{registrationNumber}/{visitorOrderDetailId}', [\App\
 
 Route::get('/dashboard-for-client', [\App\Http\Controllers\Client\DashboardController::class, 'index'])->name('client.dashboard');
 Route::get('/get-booth-details-client/{id}', [App\Http\Controllers\Client\BoothController::class, 'getBooth'])
-        ->name('client.get-booth-details');
+->name('client.get-booth-details');
 Route::get('/get-visitor-chart-data', [\App\Http\Controllers\Client\DashboardController::class, 'getVisitorChartData'])
-        ->name('client.get-visitor-chart-data');
+->name('client.get-visitor-chart-data');
 
+Route::get('/dashboard-for-concert', [\App\Http\Controllers\Concert\DashboardController::class, 'index'])->name('concert.dashboard');
+Route::get('/get-visitor-chart-data', [\App\Http\Controllers\Concert\DashboardController::class, 'getVisitorChartData'])
+->name('concert.get-visitor-chart-data');
 
+Route::get('/dashboard-for-counting-visitor', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('counting.dashboard');
 
 Route::get('/event-closed', function(){
     return view('event-closed');
