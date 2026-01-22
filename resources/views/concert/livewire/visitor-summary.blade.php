@@ -16,7 +16,7 @@
             <p class="text-white small mt-2">Already scanned QR at concert entrance.</p>
             <hr style="height: 3px; color: #ffffff; ">
             <div class="mt-2">
-                <h2 class="display-4 fw-bold text-light">{{ $concertStats['scanned'] }}</h2>
+                <h3 class="fw-bold text-light">{{ $concertStats['scanned'] }}</h3>
             </div>
         </div>
 
@@ -25,7 +25,7 @@
             <p class="text-white small mt-2">Haven't scanned QR at concert entrance.</p>
             <hr style="height: 3px; color: #ffffff; ">
             <div class="mt-2">
-                <h2 class="display-4 fw-bold text-light">{{ $concertStats['waiting'] }}</h2>
+                <h3 class="fw-bold text-light">{{ $concertStats['waiting'] }}</h3>
             </div>
         </div>
 

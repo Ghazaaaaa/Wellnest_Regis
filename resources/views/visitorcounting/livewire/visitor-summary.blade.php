@@ -10,15 +10,15 @@
                 <div class="d-flex  justify-content-center">
                     <div class="m-auto">
                         <p class="text-white fw-semibold small text-wrap">Checked-in <br> Visitors</p>
-                        <h2 class="display-4 fw-bold text-light">
+                        <h3 class="fw-bold text-light">
                             {{ $booth['total_visitor'] }}
-                        </h2>
+                        </h3>
                     </div>
                     <div class="m-auto">
-                        <p class="text-white fw-semibold small text-wrap">Not Yet <br> Checked-in</p>
-                        <h2 class="display-4 fw-bold text-light">
+                        <p class="text-white fw-semibold small text-wrap">Not Checked-<br> in Yet</p>
+                        <h3 class="fw-bold text-light">
                             {{ $booth['total_not_scanned'] }}
-                        </h2>
+                        </h3>
                     </div>
                 </div>
 

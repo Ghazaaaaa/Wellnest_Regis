@@ -12,7 +12,7 @@
 
 @section('content')
   <div class="bg-container">
-    <div class="main-container container d-flex flex-column justify-content-center align-items-center"  style="padding-top: 200px">
+    <div class="main-container container d-flex flex-column justify-content-center align-items-center"  style="padding-top: 150px">
     {{-- <div class="d-flex exhibitor-section-container gap-4">
       <div class="booth-selection-container">
       <div>
