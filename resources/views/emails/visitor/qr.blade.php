@@ -43,9 +43,8 @@
             <li>2. WELLNESS MASSAGE</li>
             <li>3. PHOTO BOOTH</li>
             <li>4. FREE MEDICAL CHECK-UP</li>
-            <li>5. GOLF SIMULATOR</li>
-            <li>6. PULL UP, PUSH UP, AND PLANK CHALLENGE</li>
-            <li>7. CONCERT</li>
+            <li>5. PHYSIOTHERAPY</li>
+            <li>6. CONCERT</li>
         </ul>
 
         {{-- Auto-login Link --}}

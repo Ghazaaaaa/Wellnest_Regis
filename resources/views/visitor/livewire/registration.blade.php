@@ -456,8 +456,7 @@
                                 <li>WELLNESS MASSAGE</li>
                                 <li>PHOTO BOOTH</li>
                                 <li>FREE MEDICAL CHECK-UP</li>
-                                <li>GOLF SIMULATOR</li>
-                                <li>PULL UP, PUSH UP, AND PLANK CHALLENGE</li>
+                                <li>PHYSIOTHERAPY</li>
                                 <li>CONCERT</li>
                             </ol>
                         </div>
