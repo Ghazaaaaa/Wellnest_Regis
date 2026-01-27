@@ -51,11 +51,11 @@
                             @endrole --}}
 
                             @role('admin|business-team|event-team|scanner')
-                            <li class= "my-1">
+                            {{-- <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.dashboard.scanner')}}>Visitor Scanner</a>
                                 </div>
-                            </li>
+                            </li> --}}
                             {{-- <li class= "my-1">
                                 <div>
                                     <a class="primary-btn-fill" style="padding-block: 10px; padding-inline:15px"  href={{route('admin.visitor.index')}}>All Visitors</a>

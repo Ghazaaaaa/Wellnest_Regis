@@ -8,17 +8,23 @@
                 </h6>
                 <hr class="card-divider">
                 <div class="d-flex  justify-content-center">
-                    <div class="m-auto">
+                    {{-- <div class="m-auto">
                         <p class="text-white fw-semibold small text-wrap">Checked-in <br> Visitors</p>
                         <h3 class="fw-bold text-light">
                             {{ $booth['total_visitor'] }}
                         </h3>
-                    </div>
-                    <div class="m-auto">
+                    </div> --}}
+                    {{-- <div class="m-auto">
                         <p class="text-white fw-semibold small text-wrap">Not Checked-<br> in Yet</p>
                         <h3 class="fw-bold text-light">
                             {{ $booth['total_not_scanned'] }}
                         </h3>
+                    </div> --}}
+                    <div class="m-auto">
+                        <p class="fs-5 text-white fw-semibold small text-wrap">Total Visitors</p>
+                        <h1 class="fs-1 fw-bold text-light">
+                            {{ $booth['total_not_scanned'] }}
+                        </h1>
                     </div>
                 </div>
 

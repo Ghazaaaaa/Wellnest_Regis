@@ -451,13 +451,16 @@
 
                         <div class="info-row text-center" style="flex-direction: column;">
                             <p>The QR code can be used to participate in the following activities:</p>
-                            <ol class="mx-auto mb-3 text-start" style="text-wrap: wrap; list-style-type: decimal !important;">
-                                <li>COLOR ANALYSIS BOOTH</li>
+                            <ol class="mx-auto mb-3 text-start" style="text-wrap: wrap; list-style-type: disc !important;">
+                                {{-- <li>COLOR ANALYSIS BOOTH</li>
                                 <li>WELLNESS MASSAGE</li>
                                 <li>PHOTO BOOTH</li>
                                 <li>FREE MEDICAL CHECK-UP</li>
                                 <li>PHYSIOTHERAPY</li>
-                                <li>CONCERT</li>
+                                <li>CONCERT</li> --}}
+                                @foreach(\App\Models\Activity::all() as $activity)
+                                    <li value="{{ $activity->id }}">{{ $activity->name }}</li>
+                                @endforeach
                             </ol>
                         </div>
 

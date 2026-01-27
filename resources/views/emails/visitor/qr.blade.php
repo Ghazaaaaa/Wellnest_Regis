@@ -39,12 +39,16 @@
 
         <p style="font-size: 14px; margin-top: 10px;">The QR code can be used to participate in the following activities:</p>
         <ul class="mx-auto mb-3 text-start" style="text-wrap: wrap; list-style-type: none;">
-            <li>1. COLOR ANALYSIS BOOTH</li>
+            {{-- <li>1. COLOR ANALYSIS BOOTH</li>
             <li>2. WELLNESS MASSAGE</li>
             <li>3. PHOTO BOOTH</li>
             <li>4. FREE MEDICAL CHECK-UP</li>
             <li>5. PHYSIOTHERAPY</li>
-            <li>6. CONCERT</li>
+            <li>6. CONCERT</li> --}}
+            {{-- <li>7. DOORPRIZE</li> --}}
+            @foreach(\App\Models\Activity::all() as $activity)
+                <li value="{{ $activity->id }}">{{ $activity->name }}</li>
+            @endforeach
         </ul>
 
         {{-- Auto-login Link --}}
